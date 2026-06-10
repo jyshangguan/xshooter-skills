@@ -8,14 +8,17 @@ For STARED mode: Use xsh_scired_slit_stared followed by xsh_respon_slit_stared
 from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
+import os
 from pathlib import Path
 import re
 from typing import Dict, List, Optional, Tuple
 
 # ----------------------------
-# Fixed locations (edit if needed)
+# Configuration paths
 # ----------------------------
-STATIC_CALIB_DIR = Path("/opt/local/var/macports/software/esopipe-xshoo-datastatic/esopipe-xshoo-datastatic-3.8.3_2.darwin_24.noarch/opt/local/share/esopipes/datastatic/xshoo-3.8.3")
+# Use environment variable if set, otherwise use default
+STATIC_CALIB_DIR = Path(os.getenv("XSHOOTER_STATIC_CALIB_DIR",
+    "/opt/local/var/macports/software/esopipe-xshoo-datastatic/esopipe-xshoo-datastatic-3.8.3_2.darwin_24.noarch/opt/local/share/esopipes/datastatic/xshoo-3.8.3"))
 
 # where your processed calibration products are (after renaming/copying)
 PROC_CALIB_DIRS = [Path("calib"), Path("proc_calib")]

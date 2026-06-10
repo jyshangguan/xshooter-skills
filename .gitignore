@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# X-Shooter Skills - Personal configuration
+# User-specific paths and installation details
+config.local
