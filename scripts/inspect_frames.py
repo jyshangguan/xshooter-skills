@@ -81,10 +81,46 @@ def categorize_frames(rows: List[Dict[str, str]]) -> Dict[str, List[Dict[str, st
     return categories
 
 
+def write_calib_filelist(categories: Dict[str, List[Dict[str, str]]], output_path: Path) -> None:
+    """Write calibration frames to calib_filelist.txt format."""
+    calib_frames = []
+    for cat in ["BIAS", "FLAT", "DARK", "WAVECAL"]:
+        calib_frames.extend(categories.get(cat, []))
+
+    if not calib_frames:
+        print("No calibration frames found to write.")
+        return
+
+    # Get header from first row
+    header = "\t".join([
+        "FILE", "OBS.TARG.NAME", "PRO.CATG", "DPR.TYPE", "DPR.TECH",
+        "SEQ.ARM", "DET.DIT", "DET.WIN1.DIT1"
+    ])
+
+    lines = [header]
+    for r in calib_frames:
+        line = "\t".join([
+            r.get("FILE", ""),
+            r.get("OBS.TARG.NAME", ""),
+            r.get("PRO.CATG", ""),
+            r.get("DPR.TYPE", ""),
+            r.get("DPR.TECH", ""),
+            r.get("SEQ.ARM", ""),
+            r.get("DET.DIT", ""),
+            r.get("DET.WIN1.DIT1", ""),
+        ])
+        lines.append(line)
+
+    output_path.write_text("\n".join(lines) + "\n")
+    print(f"Wrote {len(calib_frames)} calibration frames to {output_path}")
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser(description="Diagnose X-Shooter frame types")
     ap.add_argument("filelist", type=Path)
+    ap.add_argument("--output-calib", type=Path, metavar="PATH",
+                    help="Generate calib_filelist.txt from calibration frames")
     args = ap.parse_args()
 
     rows = parse_table(args.filelist)
@@ -121,6 +157,10 @@ def main():
 
         for (tgt, tech, arm), frames in sorted(grouped.items()):
             print(f"  {tgt} | {arm} | {tech}: {len(frames)} frames")
+
+    # Generate calib filelist if requested
+    if args.output_calib:
+        write_calib_filelist(categories, args.output_calib)
 
 
 if __name__ == "__main__":
