@@ -43,7 +43,38 @@ Use the ESO archive to retrieve your X-Shooter data:
 2. Select your observation date range and instrument (X-Shooter)
 3. Download all associated files (raw data + calibrations)
 
-### Step 2: Organize Your Downloaded Files
+### Step 2: Inspect and Decompress Downloaded Files
+
+Before organizing files into the directory structure, inspect the downloaded data and decompress any compressed files.
+
+**ESO raw data is often distributed as `.Z` (Unix compress) or `.gz` files.** Check and decompress them first:
+
+```bash
+# Check for compressed files
+ls *.Z *.gz 2>/dev/null
+
+# Decompress .Z files (common for ESO data)
+for f in *.Z; do uncompress "$f"; done
+
+# Or decompress .gz files if present
+for f in *.gz; do gunzip "$f"; done
+
+# Verify all files are now FITS
+file *.fits | head
+```
+
+**Quick inventory of what you downloaded:**
+
+```bash
+# Count files by type using FITS headers
+for f in *.fits; do
+  echo "$(basename $f)  $(fitsheader -k DPR.TYPE -k SEQ.ARM -k OBS.TARG.NAME $f 2>/dev/null | tail -3 | awk '{print $NF}')"
+done | column -t
+```
+
+This helps you understand what frames you have before committing to a directory structure. You may discover you're missing calibration frames and need to download more from ESO before proceeding.
+
+### Step 3: Organize Your Downloaded Files
 
 Create the working directory structure:
 
@@ -63,7 +94,7 @@ mkdir raw/UVB raw/VIS raw/NIR
 - Keep raw frames in `raw/` subdirectory
 - Process calibrations go to `calibrations/`
 
-### Step 3: Define Which Frames You Need
+### Step 4: Define Which Frames You Need
 
 Understand your frame types:
 
@@ -83,7 +114,7 @@ python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.
 - **STD,FLUX** - Flux standard star frames
 - **OBJECT** - Science target frames
 
-### Step 4: Process Static Calibration Files
+### Step 5: Process Static Calibration Files
 
 Create the calibration file list and process calibrations:
 
@@ -103,7 +134,7 @@ python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.
 
 **Important:** For static calibration files, you can use the provided calibrations from ESO. The scripts will automatically locate them based on the header information.
 
-### Step 5: Reduce Science Data
+### Step 6: Reduce Science Data
 
 #### 5A: Reduce Flux Standard (Create Response Curves)
 
@@ -135,7 +166,7 @@ python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
 - `SCI_SLIT_FLUX_MERGE1D_<ARM>.fits` - 1D flux-calibrated science spectrum ⭐
 - `SCI_SLIT_FLUX_MERGE1D_<ARM>.fits` - Non-flux-calibrated spectrum
 
-### Step 6: Apply Telluric Correction (Optional)
+### Step 7: Apply Telluric Correction (Optional)
 
 Telluric correction removes atmospheric absorption lines (VIS and NIR only):
 
@@ -153,7 +184,7 @@ python scripts/make_xsh_molecfit_sof.py \
 - `red/telluric_molecfit/<ARM>/SCIENCE_TELLURIC_CORR_SCI_SLIT_FLUX_MERGE1D_<ARM>.fits`
 - Soft links automatically created to `red/science/<ARM>/`
 
-### Step 7: Visualize Final Spectra
+### Step 8: Visualize Final Spectra
 
 ```bash
 # Plot flux-calibrated spectrum
