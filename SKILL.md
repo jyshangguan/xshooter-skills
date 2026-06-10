@@ -498,7 +498,21 @@ The scripts use static calibration files from the X-Shooter pipeline. The defaul
 STATIC_CALIB_DIR = Path("/opt/local/var/macports/software/esopipe-xshoo-datastatic/esopipe-xshoo-datastatic-3.8.3_2.darwin_24.noarch/opt/local/share/esopipes/datastatic/xshoo-3.8.3")
 ```
 
-Edit this in the scripts if your installation is different.
+**For telluric correction**, you also need to set the `TELLURICCORRDIR` environment variable or use the `--telluriccorrdir` option:
+
+```bash
+# Set via environment variable
+export TELLURICCORRDIR="/opt/local/"
+
+# Or pass as option when running molecfit setup
+python scripts/make_xsh_molecfit_sof.py \
+  --reduction-root $(pwd) \
+  --telluriccorrdir /opt/local/
+```
+
+The `TELLURICCORRDIR` should point to your X-Shoo pipeline installation root (containing `bin/lnfl` and LBLRTM files).
+
+**Edit paths in scripts** if your installation is different from the defaults.
 
 ---
 
