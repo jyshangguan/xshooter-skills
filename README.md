@@ -57,18 +57,26 @@ pip install astropy matplotlib numpy
 The scripts need to know where your X-Shooter pipeline is installed. Set up your personal configuration:
 
 ```bash
+# Auto-detect your installation paths (macOS and Linux)
+python scripts/find_xshoo_paths.py
+
 # Copy the example configuration
 cp config.example config.local
 
-# Edit config.local with your paths
-# - STATIC_CALIB_DIR: X-Shooter static calibration files
+# Edit config.local with the auto-detected paths
+# - XSHOOTER_STATIC_CALIB_DIR: X-Shooter static calibration files
 # - TELLURICCORRDIR: Molecfit/LBLRTM installation
 
 # Source the configuration before running scripts
 source config.local
 ```
 
-See [config.example](config.example) for details and path-finding commands.
+The `find_xshoo_paths.py` script automatically:
+- Finds the `esorex` executable in your PATH
+- Locates static calibration directories
+- Finds molecfit/LBLRTM installation
+
+Works on both macOS (MacPorts, homebrew, ESO) and Linux (ESO, custom installations).
 
 ## Usage
 

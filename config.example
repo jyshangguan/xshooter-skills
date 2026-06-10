@@ -7,6 +7,10 @@
 #
 # To use: source config.local before running scripts
 #   source config.local
+#
+# AUTO-DETECTION: Run the path detection script first:
+#   python scripts/find_xshoo_paths.py
+# This will automatically find your X-Shooter installation paths.
 
 # X-Shooter Static Calibration Directory
 # Contains static calibration files:
@@ -14,30 +18,25 @@
 # - xsh_paranal_extinct_model_*.fits (atmospheric extinction)
 # - SKY_MAP_*.fits (sky models for NIR)
 #
-# MacPorts default (macOS):
-#STATIC_CALIB_DIR="/opt/local/var/macports/software/esopipe-xshoo-datastatic/esopipe-xshoo-datastatic-3.8.3_2.darwin_24.noarch/opt/local/share/esopipes/datastatic/xshoo-3.8.3"
+# Common locations (auto-detected by find_xshoo_paths.py):
+#   macOS (MacPorts): /opt/local/.../datastatic/xshoo-3.8.3
+#   Linux (ESO):      /usr/share/esopipes/datastatic/xshoo-3.8.3
 #
-# ESO installation default (Linux):
-#STATIC_CALIB_DIR="/usr/share/esopipes/datastatic/xshoo-3.8.3"
-#
-# Find your path with:
-#   find /opt -type d -name "*xshoo*datastatic*" 2>/dev/null
-#   find /usr -type d -name "*xshoo*datastatic*" 2>/dev/null
+# Find manually with:
+#   find / -name 'SPECTRAL_FORMAT_TAB_UVB.fits' 2>/dev/null
 
 # Telluric Correction Directory (molecfit/LBLRTM)
 # Contains:
 # - bin/lnfl (line-by-line radiative transfer code)
 # - LBLRTM data files
 #
-# Common locations:
-#TELLURICCORRDIR="/opt/local/"
-#TELLURICCORRDIR="/usr/local/"
-#TELLURICCORRDIR="/path/to/xshoo/pipeline"
+# Common locations (auto-detected by find_xshoo_paths.py):
+#   macOS: /opt/local/
+#   Linux: /usr/local/ or /usr/
 #
-# Find your path with:
-#   find /opt -name "lnfl" -type f 2>/dev/null
-#   find /usr -name "lnfl" -type f 2>/dev/null
+# Find manually with:
+#   find / -name 'lnfl' -type f 2>/dev/null
 
-# Example: Uncomment and set your paths below
-# STATIC_CALIB_DIR="/your/path/to/datastatic/xshoo-3.8.3"
-# TELLURICCORRDIR="/your/path/to/xshoo/pipeline"
+# Uncomment and set your paths (or use auto-detected values)
+# export XSHOOTER_STATIC_CALIB_DIR="/your/path/to/datastatic/xshoo-3.8.3"
+# export TELLURICCORRDIR="/your/path/to/xshoo/pipeline"

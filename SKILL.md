@@ -494,38 +494,27 @@ pip install astropy matplotlib numpy
 
 The scripts require two path configurations that are specific to your installation. These should be stored in a separate configuration file (not tracked in git) for security and personalization.
 
-**Finding your configuration paths:**
+**Auto-detect your installation paths:**
 
 ```bash
-# Find STATIC_CALIB_DIR (X-Shooter static calibration files)
-# Search for xshoo datastatic directory
-find /opt -name "xshoo-*.fits" -type f 2>/dev/null | head -1
-# Or search for the datastatic directory
-find /opt -type d -name "*xshoo*datastatic*" 2>/dev/null | head -3
-
-# Find TELLURICCORRDIR (molecfit/LBLRTM installation)
-# Search for lnfl binary
-find /opt -name "lnfl" -type f 2>/dev/null
-# Or check common installation paths
-ls -la /opt/local/share/esopipes/datastatic/
-ls -la /usr/share/esopipes/datastatic/
+# Run the path detection script (works on macOS and Linux)
+python scripts/find_xshoo_paths.py
 ```
+
+This script will:
+- Find the `esorex` executable in your PATH
+- Locate the static calibration directory automatically
+- Find the molecfit/LBLRTM installation directory
+- Print export commands ready to copy into your configuration
 
 **Create your personal configuration file:**
 
-Create `config.local` in the xshooter-skills directory (add to `.gitignore`):
-
 ```bash
-# config.local - Personal X-Shooter configuration
-# DO NOT commit this file to version control
+# Copy the example configuration
+cp config.example config.local
 
-# X-Shooter static calibration directory
-# Contains: SPECTRAL_FORMAT_TAB_*.fits, xsh_paranal_extinct_model_*.fits, SKY_MAP_*.fits
-STATIC_CALIB_DIR="/path/to/xshoo/datastatic"
-
-# Telluric correction directory (molecfit)
-# Contains: bin/lnfl, LBLRTM data files
-TELLURICCORRDIR="/path/to/xshoo/pipeline"
+# The detection script will show you the correct paths
+# Edit config.local with the auto-detected values
 ```
 
 **Using your configuration:**
@@ -535,7 +524,7 @@ TELLURICCORRDIR="/path/to/xshoo/pipeline"
 source config.local
 
 # Or export as environment variables
-export STATIC_CALIB_DIR="/your/path/to/datastatic/xshoo-3.8.3"
+export XSHOOTER_STATIC_CALIB_DIR="/your/path/to/datastatic/xshoo-3.8.3"
 export TELLURICCORRDIR="/your/path/to/xshoo/pipeline"
 
 # Then run telluric correction
@@ -544,9 +533,11 @@ python scripts/make_xsh_molecfit_sof.py \
   --telluriccorrdir $TELLURICCORRDIR
 ```
 
-**Note:** The scripts contain default paths that may work for MacPorts installations on macOS. If you have a different installation, you'll need to either:
-1. Edit the paths in the scripts directly, or
-2. Use environment variables/command-line options to override
+**Cross-platform compatibility:**
+- Works on macOS (MacPorts, homebrew, ESO installation)
+- Works on Linux (ESO installation, custom paths)
+- Auto-detection handles different installation locations
+- Environment variables override any hardcoded defaults
 
 ---
 
