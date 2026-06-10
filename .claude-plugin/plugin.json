@@ -1,0 +1,13 @@
+{
+  "name": "xshooter",
+  "description": "Complete X-Shooter echelle spectroscopy data reduction workflow — file organization, flux calibration, telluric correction, and spectrum visualization",
+  "version": "1.0.0",
+  "author": {
+    "name": "Shangguan Jinyi",
+    "url": "https://github.com/jyshangguan"
+  },
+  "homepage": "https://github.com/jyshangguan/xshooter-skills",
+  "repository": "https://github.com/jyshangguan/xshooter-skills",
+  "license": "MIT",
+  "keywords": ["astronomy", "spectroscopy", "x-shooter", "eso", "data-reduction"]
+}

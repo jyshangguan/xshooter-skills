@@ -1,0 +1,19 @@
+{
+  "name": "xshooter-skills",
+  "owner": {
+    "name": "Shangguan Jinyi"
+  },
+  "metadata": {
+    "description": "X-Shooter echelle spectroscopy data reduction skill for Claude Code",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "xshooter",
+      "source": "./",
+      "description": "Complete X-Shooter echelle spectroscopy data reduction workflow — file organization, flux calibration, telluric correction, and spectrum visualization",
+      "category": "science",
+      "tags": ["astronomy", "spectroscopy", "x-shooter", "eso", "data-reduction"]
+    }
+  ]
+}

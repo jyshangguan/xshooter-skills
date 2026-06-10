@@ -1,105 +1,75 @@
 # X-Shooter Skills
 
-Claude Code skill for complete X-Shooter echelle spectroscopy data reduction workflow from ESO archive downloads to final flux-calibrated and telluric-corrected spectra.
-
-## About
-
-X-Shooter Skills provides Python scripts and a Claude Code integration for the complete X-Shooter data reduction pipeline. The toolkit covers the entire workflow:
-
-- **File organization** - Structure downloaded files from ESO archive
-- **Frame inspection** - Diagnose and categorize frame types
-- **Flux standard reduction** - Create response curves from standard stars
-- **Science target reduction** - Reduce science targets with flux calibration
-- **Telluric correction** - Remove atmospheric absorption (VIS and NIR arms)
-- **Spectrum visualization** - Plot flux-calibrated 1D spectra
-
-## Complete Workflow
-
-The skills guide you through the entire reduction process:
-
-1. **Download files** from ESO archive
-2. **Organize files** into proper directory structure
-3. **Define frames** needed for reduction
-4. **Process calibrations** (biases, flats, waves)
-5. **Reduce science data** with flux calibration
-6. **Apply telluric correction** (optional)
-7. **Visualize spectra**
+A [Claude Code](https://code.claude.com) plugin for complete X-Shooter echelle spectroscopy data reduction — from ESO archive downloads to final flux-calibrated and telluric-corrected spectra.
 
 ## Installation
 
-### Clone Repository
+### Via Claude Code Plugin System (Recommended)
 
 ```bash
-git clone https://github.com/yourusername/xshooter-skills.git
+# Add this repo as a marketplace source
+claude plugins marketplace add jyshangguan/xshooter-skills
+
+# Install the xshooter skill
+claude plugins install xshooter@xshooter-skills
+```
+
+That's it! The skill will be available in all your Claude Code sessions. It auto-updates when you run `claude plugins update xshooter`.
+
+### Direct Clone (Alternative)
+
+```bash
+git clone https://github.com/jyshangguan/xshooter-skills.git
 cd xshooter-skills
+
+# Load for current session
+claude --plugin-dir .
 ```
 
-### Install as Claude Code Skill
+### Migrating from Manual Symlink
 
-Create a symlink to enable Claude Code integration:
+If you previously installed via symlink (`ln -s ... ~/.claude/skills/xshooter`), remove it and use the plugin method:
 
 ```bash
-ln -s $(pwd)/SKILL.md ~/.claude/skills/xshooter
+rm ~/.claude/skills/xshooter
+claude plugins marketplace add jyshangguan/xshooter-skills
+claude plugins install xshooter@xshooter-skills
 ```
 
-### Install Dependencies
+## About
 
-```bash
-# X-Shooter pipeline (via MacPorts)
-sudo port install esopipe-xshoo esopipe-xshoo-datastatic
+X-Shooter Skills provides Python scripts and a Claude Code integration for the complete X-Shooter data reduction pipeline:
 
-# Python packages
-pip install astropy matplotlib numpy
-```
-
-### Configure Installation Paths
-
-The scripts need to know where your X-Shooter pipeline is installed. Set up your personal configuration:
-
-```bash
-# Auto-detect your installation paths (macOS and Linux)
-python scripts/find_xshoo_paths.py
-
-# Copy the example configuration
-cp config.example config.local
-
-# Edit config.local with the auto-detected paths
-# - XSHOOTER_STATIC_CALIB_DIR: X-Shooter static calibration files
-# - TELLURICCORRDIR: Molecfit/LBLRTM installation
-
-# Source the configuration before running scripts
-source config.local
-```
-
-The `find_xshoo_paths.py` script automatically:
-- Finds the `esorex` executable in your PATH
-- Locates static calibration directories
-- Finds molecfit/LBLRTM installation
-
-Works on both macOS (MacPorts, homebrew, ESO) and Linux (ESO, custom installations).
+- **File organization** — Structure downloaded files from ESO archive
+- **Frame inspection** — Diagnose and categorize frame types
+- **Flux standard reduction** — Create response curves from standard stars
+- **Science target reduction** — Reduce science targets with flux calibration
+- **Telluric correction** — Remove atmospheric absorption (VIS and NIR arms)
+- **Spectrum visualization** — Plot flux-calibrated 1D spectra
 
 ## Usage
 
 ### Via Claude Code
 
-Once installed as a skill, invoke X-Shooter reduction through Claude Code:
+Once installed, the skill activates automatically when you discuss X-Shooter data reduction. You can also trigger it explicitly:
 
 ```
 /xshooter
 ```
 
-Claude will guide you through each step of the reduction process.
+Or simply describe what you need:
+- "I need to reduce X-Shooter data"
+- "Help me with flux calibration for my X-Shooter spectra"
+- "Run telluric correction on my VIS arm data"
 
 ### Direct Script Usage
 
-All scripts can be run directly from the command line:
+Scripts can also be run from the command line:
 
 ```bash
-# From the xshooter-skills directory
-python scripts/inspect_frames.py raw_filelist.txt
-
-# From any location (with full path)
-python /path/to/xshooter-skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+# From the repo root (if cloned directly)
+python skills/xshooter/scripts/inspect_frames.py raw_filelist.txt
+python skills/xshooter/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
 ```
 
 ## Quick Start
@@ -124,6 +94,28 @@ python scripts/make_xsh_molecfit_sof.py --reduction-root $(pwd) --telluriccorrdi
 python scripts/plot_spectra.py
 ```
 
+## Pipeline Configuration
+
+The scripts require two path configurations specific to your installation.
+
+### Auto-detect your paths
+
+```bash
+python scripts/find_xshoo_paths.py
+```
+
+This script automatically finds `esorex`, static calibration directories, and molecfit/LBLRTM on both macOS and Linux.
+
+### Create your personal configuration
+
+```bash
+# Copy the example configuration (located in the skill directory)
+cp config.example config.local
+
+# Edit config.local with the auto-detected paths
+source config.local
+```
+
 ## Scripts
 
 | Script | Purpose |
@@ -133,10 +125,11 @@ python scripts/plot_spectra.py
 | `make_full_sof.py` | Create SOF files for science target reduction |
 | `make_xsh_molecfit_sof.py` | Setup telluric correction (molecfit) |
 | `plot_spectra.py` | Visualize flux-calibrated spectra |
+| `find_xshoo_paths.py` | Auto-detect X-Shooter pipeline installation paths |
 
 ## Directory Structure
 
-The recommended working directory layout:
+The recommended working directory layout for a reduction:
 
 ```
 xshoo_target_2019-06-26/
@@ -158,29 +151,9 @@ xshoo_target_2019-06-26/
 - **Python 3.8+**
 - **astropy, matplotlib, numpy**
 
-## Documentation
-
-See [SKILL.md](SKILL.md) for complete documentation including:
-- Step-by-step workflow from file download to final spectra
-- Command-line options for each script
-- Troubleshooting guide
-- Output product descriptions
-- Pipeline recipe reference
-
-## Workflow Steps
-
-1. **Download from ESO Archive** - Retrieve raw data and calibrations
-2. **Organize Files** - Create directory structure and sort by OB/night
-3. **Define Frames** - Identify required calibration and science frames
-4. **Process Calibrations** - Prepare bias, flat, and wave calibrations
-5. **Reduce Flux Standards** - Create response curves for flux calibration
-6. **Reduce Science Data** - Apply calibrations and flux correction to science targets
-7. **Telluric Correction** - Remove atmospheric absorption (optional, VIS/NIR only)
-8. **Visualize Spectra** - Generate publication-quality plots
-
 ## License
 
-See [LICENSE](LICENSE) file.
+[MIT](LICENSE)
 
 ## Citation
 
@@ -191,9 +164,3 @@ If you use this software for publications, please cite the X-Shooter pipeline:
 ## Contributing
 
 Contributions are welcome! Please feel free to submit pull requests or open issues on GitHub.
-
-## Acknowledgments
-
-- ESO X-Shooter team
-- X-Shooter pipeline developers
-- Claude Code community

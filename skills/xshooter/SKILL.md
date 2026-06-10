@@ -8,9 +8,8 @@ version: 1.0.0
 
 **Description:** Complete X-Shooter echelle spectroscopy data reduction workflow from downloaded ESO files to final flux-calibrated and telluric-corrected spectra.
 
-**Author:** Claude Code
+**Author:** Shangguan Jinyi
 **Version:** 1.0.0
-**Package Location:** `/Users/shangguan/Softwares/my_modules/xshooter-skills/`
 
 ---
 
