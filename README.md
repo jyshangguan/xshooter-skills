@@ -52,6 +52,24 @@ sudo port install esopipe-xshoo esopipe-xshoo-datastatic
 pip install astropy matplotlib numpy
 ```
 
+### Configure Installation Paths
+
+The scripts need to know where your X-Shooter pipeline is installed. Set up your personal configuration:
+
+```bash
+# Copy the example configuration
+cp config.example config.local
+
+# Edit config.local with your paths
+# - STATIC_CALIB_DIR: X-Shooter static calibration files
+# - TELLURICCORRDIR: Molecfit/LBLRTM installation
+
+# Source the configuration before running scripts
+source config.local
+```
+
+See [config.example](config.example) for details and path-finding commands.
+
 ## Usage
 
 ### Via Claude Code
