@@ -1,12 +1,12 @@
 ---
 name: xshooter
-description: Use this skill when the user asks for "X-Shooter data reduction", "X-Shooter spectra", "flux calibration", "telluric correction", "reduce X-Shooter data", "X-Shooter pipeline", "flux standard reduction", or discusses X-Shooter echelle spectroscopy reduction, ESO X-Shooter instrument, or processing X-Shooter FITS data.
+description: Use this skill when the user asks for "X-Shooter data reduction", "X-Shooter spectra", "flux calibration", "telluric correction", "reduce X-Shooter data", "X-Shooter pipeline", "flux standard reduction", or discusses X-Shooter echelle spectroscopy reduction, ESO X-Shooter instrument, processing X-Shooter FITS data, or organizing X-Shooter files from ESO archive.
 version: 1.0.0
 ---
 
 # X-Shooter Data Reduction Skill
 
-**Description:** Automated X-Shooter echelle spectroscopy data reduction with flux calibration and telluric correction support.
+**Description:** Complete X-Shooter echelle spectroscopy data reduction workflow from downloaded ESO files to final flux-calibrated and telluric-corrected spectra.
 
 **Author:** Claude Code
 **Version:** 1.0.0
@@ -17,94 +17,225 @@ version: 1.0.0
 ## When to Use This Skill
 
 Use this skill when you need to:
+- Organize X-Shooter files downloaded from ESO archive
+- Process static calibration files (biases, flats, waves)
 - Reduce X-Shooter spectroscopic data (UVB, VIS, NIR arms)
 - Create flux calibration curves from standard stars
 - Apply flux calibration to science targets
 - Perform telluric correction (VIS and NIR arms)
 - Inspect and diagnose X-Shooter frame types
 - Visualize X-Shooter 1D spectra
-- Process X-Shooter data in NODDING or STARED mode
 
-**Supported X-Shooter Products:**
-- Raw FITS files from ESO archives
-- Flux standard stars (STD,FLUX)
-- Science targets (OBJECT)
-- NODDING and STARED observation modes
+**Complete Workflow Coverage:**
+- File organization and directory structure
+- Calibration frame processing
+- Science target reduction
+- Flux calibration
+- Telluric correction (optional)
 
 ---
 
-## Quick Reference
+## Complete Reduction Workflow
 
-### Most Common Workflows
+### Step 1: Download Files from ESO Archive
 
-**Complete Reduction Pipeline:**
+Use the ESO archive to retrieve your X-Shooter data:
+1. Visit `http://archive.eso.org/cms.html`
+2. Select your observation date range and instrument (X-Shooter)
+3. Download all associated files (raw data + calibrations)
+
+### Step 2: Organize Your Downloaded Files
+
+Create the working directory structure:
+
 ```bash
-# 1. Inspect your data
+# Main directory name format: xshoo_<target>_<date>
+mkdir xshoo_target_2019-06-26
+cd xshoo_target_2019-06-26
+
+# Create subdirectories
+mkdir raw calibrations response science telluric
+mkdir raw/UVB raw/VIS raw/NIR
+```
+
+**Organize files by Observation Block (OB) and night:**
+- Group files by their OB (observation block)
+- Within each OB, organize by night
+- Keep raw frames in `raw/` subdirectory
+- Process calibrations go to `calibrations/`
+
+### Step 3: Define Which Frames You Need
+
+Understand your frame types:
+
+```bash
+# Use inspect_frames to diagnose your data
 python scripts/inspect_frames.py raw_filelist.txt
 
-# 2. Reduce flux standard (creates response curves)
-python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
-./red/telluric_molecfit/run_nod_*.sh
+# Generate calibration file list
+python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
+```
 
-# 3. Reduce science data with flux calibration
+**Required Frame Types:**
+- **BIAS** - Bias frames (for all arms)
+- **FLAT, LAMP** - Flat field frames (for all arms)
+- **WAVE, ORDER** - Wavelength calibration frames (for all arms)
+- **DARK** - Dark frames (NIR arm only, optional for NODDING mode)
+- **STD,FLUX** - Flux standard star frames
+- **OBJECT** - Science target frames
+
+### Step 4: Process Static Calibration Files
+
+Create the calibration file list and process calibrations:
+
+```bash
+# First, list your raw files in tab-separated format
+# Format: FILE<TAB>OBS.TARG.NAME<TAB>PRO.CATG<TAB>DPR.TYPE<TAB>DPR.TECH<TAB>SEQ.ARM<TAB>DET.DIT<TAB>DET.WIN1.DIT1
+
+# Generate calibration file list
+python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
+
+# The calibration file list should include:
+# - BIAS frames
+# - FLAT/LAMP frames  
+# - WAVECAL frames
+# - DARK frames (optional, NIR only)
+```
+
+**Important:** For static calibration files, you can use the provided calibrations from ESO. The scripts will automatically locate them based on the header information.
+
+### Step 5: Reduce Science Data
+
+#### 5A: Reduce Flux Standard (Create Response Curves)
+
+```bash
+# Create SOF files for flux standard reduction
+python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+
+# Run the reduction scripts for each arm
+./sof/response/run_nod_EG274_V11.03_2019-06-26_UVB.sh
+./sof/response/run_nod_EG274_V11.03_2019-06-26_VIS.sh
+./sof/response/run_nod_EG274_V11.03_2019-06-26_NIR.sh
+```
+
+**Output:** Response curves in `red/response/<ARM>/`
+- `FLUX_SLIT_MERGE1D_<ARM>.fits` - 1D flux-calibrated standard spectrum
+- `FLUX_SLIT_MERGE2D_<ARM>.fits` - 2D flux-calibrated spectrum
+
+#### 5B: Reduce Science Targets with Flux Calibration
+
+```bash
+# Create SOF files for science reduction
 python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
+
+# Run the science reduction
 ./run_scired.sh
-
-# 4. Plot the final spectrum
-python scripts/plot_spectra.py
 ```
 
-### Individual Scripts
+**Output:** Science spectra in `red/science/<ARM>/`
+- `SCI_SLIT_FLUX_MERGE1D_<ARM>.fits` - 1D flux-calibrated science spectrum ⭐
+- `SCI_SLIT_FLUX_MERGE1D_<ARM>.fits` - Non-flux-calibrated spectrum
 
-**Frame Diagnostics:**
+### Step 6: Apply Telluric Correction (Optional)
+
+Telluric correction removes atmospheric absorption lines (VIS and NIR only):
+
 ```bash
-python scripts/inspect_frames.py raw_filelist.txt
+# Generate molecfit SOF files
+python scripts/make_xsh_molecfit_sof.py \
+  --reduction-root $(pwd) \
+  --telluriccorrdir /opt/local/
+
+# Run telluric correction
+./red/telluric_molecfit/run_molecfit.sh
 ```
 
-**Flux Standard Reduction:**
-```bash
-python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
-```
+**Output:** Telluric-corrected spectra
+- `red/telluric_molecfit/<ARM>/SCIENCE_TELLURIC_CORR_SCI_SLIT_FLUX_MERGE1D_<ARM>.fits`
+- Soft links automatically created to `red/science/<ARM>/`
 
-**Science Target Reduction:**
-```bash
-python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
-```
+### Step 7: Visualize Final Spectra
 
-**Telluric Correction Setup:**
 ```bash
-python scripts/make_xsh_molecfit_sof.py --reduction-root . --telluriccorrdir /opt/local/
-```
-
-**Spectrum Visualization:**
-```bash
-# Regular flux-calibrated spectrum
+# Plot flux-calibrated spectrum
 python scripts/plot_spectra.py
 
-# Telluric-corrected spectrum
+# Plot telluric-corrected spectrum
 python scripts/plot_spectra.py --tellcorr
+
+# Custom wavelength/flux ranges
+python scripts/plot_spectra.py --wavelength-min 400 --wavelength-max 2000
+
+# High-resolution publication figure
+python scripts/plot_spectra.py --format pdf --dpi 300 --output spectrum.pdf
 ```
 
 ---
 
-## Data Requirements
+## Directory Structure
 
-### Input File Lists
+### Recommended Working Directory Layout
+
+```
+xshoo_target_2019-06-26/
+├── raw/                          # Raw FITS files from ESO
+│   ├── UVB/
+│   ├── VIS/
+│   └── NIR/
+├── calibrations/                 # Processed calibration files
+│   ├── MASTER_BIAS_UVB.fits
+│   ├── MASTER_FLAT_SLIT_UVB.fits
+│   ├── DISP_TAB_UVB.fits
+│   └── ORDER_TAB_EDGES_SLIT_UVB.fits
+├── sof/                          # SOF files for pipeline recipes
+│   ├── response/
+│   └── byarm/
+├── red/                          # Reduced data products
+│   ├── response/                 # Flux standard outputs
+│   │   ├── UVB/
+│   │   ├── VIS/
+│   │   └── NIR/
+│   ├── science/                  # Science target outputs
+│   │   ├── UVB/
+│   │   ├── VIS/
+│   │   └── NIR/
+│   └── telluric_molecfit/       # Telluric correction outputs
+│       ├── UVB/
+│       ├── VIS/
+│       └── NIR/
+├── logs/                         # Pipeline log files
+│   ├── response/
+│   │   ├── UVB/
+│   │   ├── VIS/
+│   │   └── NIR/
+│   └── science/
+│       ├── UVB/
+│       ├── VIS/
+│       └── NIR/
+├── raw_filelist.txt             # List of raw science frames
+├── calib_filelist.txt           # List of calibration frames
+└── run_scired.sh                # Science reduction script
+```
+
+---
+
+## Input File Format
 
 Both `raw_filelist.txt` and `calib_filelist.txt` are **tab-separated** with headers:
 
 ```
-FILE	OBS.TARG.NAME	DPR.TYPE	DPR.TECH	SEQ.ARM	DET.DIT	DET.WIN1.DIT1
-raw/XSHOO.2019-06-26T00:27:31.698.fits	EG274 V11.03	STD,FLUX	ECHELLE,SLIT,NODDING	UVB	120.0
-proc_calib/M.XSHOOTER.2019-06-26T11:06:21.776.fits	BIAS	IMAGE	UVB
+FILE	OBS.TARG.NAME	PRO.CATG	DPR.TYPE	DPR.TECH	SEQ.ARM	DET.DIT	DET.WIN1.DIT1
+raw/XSHOO.2019-06-26T00:27:31.698.fits	EG274 V11.03		STD,FLUX	ECHELLE,SLIT,NODDING	UVB	120.0
+proc_calib/M.XSHOOTER.2019-06-26T11:06:21.776.fits	MASTER_BIAS_UVB	BIAS	IMAGE	UVB
 ```
 
-### Required Columns
+### Column Descriptions
 
 | Column | Description | Example |
 |--------|-------------|---------|
 | FILE | Path to FITS file | `raw/XSHOO.2019-06-26T00:27:31.698.fits` |
 | OBS.TARG.NAME | Target name | `Fairall49`, `EG274 V11.03` |
+| PRO.CATG | Product category | `MASTER_BIAS_UVB`, `BIAS` |
 | DPR.TYPE | Data product type | `OBJECT`, `STD,FLUX`, `BIAS`, `FLAT` |
 | DPR.TECH | Observation technique | `ECHELLE,SLIT,NODDING` |
 | SEQ.ARM | Arm (UVB/VIS/NIR) | `UVB`, `VIS`, `NIR` |
@@ -114,13 +245,13 @@ proc_calib/M.XSHOOTER.2019-06-26T11:06:21.776.fits	BIAS	IMAGE	UVB
 
 ## Output Products
 
-### Flux Standard Products
+### Flux Standard Products (`FLUX_SLIT_*`)
 **Location:** `red/response/<ARM>/`
 - `FLUX_SLIT_MERGE1D_<ARM>.fits` - 1D flux-calibrated standard spectrum ⭐
 - `FLUX_SLIT_MERGE2D_<ARM>.fits` - 2D flux-calibrated spectrum
-- `FLUX_SLIT_ORDER1D_<ARM>.fits` - Per-order 1D spectra
+- `FLUX_SLIT_ORDER1D_<ARM>.fits` - Per-order 1D flux-calibrated spectra
 
-### Science Products
+### Science Products (`SCI_SLIT_*`)
 **Location:** `red/science/<ARM>/`
 - `SCI_SLIT_FLUX_MERGE1D_<ARM>.fits` - 1D flux-calibrated science spectrum ⭐
 - `SCI_SLIT_MERGE1D_<ARM>.fits` - Non-flux-calibrated spectrum
@@ -132,51 +263,69 @@ proc_calib/M.XSHOOTER.2019-06-26T11:06:21.776.fits	BIAS	IMAGE	UVB
 
 ---
 
-## Common Workflows
+## Quick Reference Commands
 
-### Workflow 1: Complete Reduction with Flux Calibration
+### Frame Inspection and File List Generation
 
 ```bash
-# Step 1: Diagnose your data
+# Diagnose frame types in your data
 python scripts/inspect_frames.py raw_filelist.txt
 
-# Step 2: Reduce flux standard
-python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
-./run_nod_EG274_V11.03_2019-06-26_UVB.sh
-./run_nod_EG274_V11.03_2019-06-26_VIS.sh
-./run_nod_EG274_V11.03_2019-06-26_NIR.sh
-
-# Step 3: Reduce science data
-python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
-./run_scired.sh
-
-# Step 4: Plot spectrum
-python scripts/plot_spectra.py
+# Generate calibration file list
+python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
 ```
 
-### Workflow 2: Telluric Correction (VIS and NIR)
+### Flux Standard Reduction
 
 ```bash
-# Step 1: Generate molecfit SOF files
+# Create SOF files and reduction scripts
+python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+
+# Run reduction (one script per arm)
+./sof/response/run_nod_<TARGET>_<DATE>_UVB.sh
+./sof/response/run_nod_<TARGET>_<DATE>_VIS.sh
+./sof/response/run_nod_<TARGET>_<DATE>_NIR.sh
+```
+
+### Science Target Reduction
+
+```bash
+# Create SOF files and reduction scripts
+python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
+
+# Run all arms
+./run_scired.sh
+```
+
+### Telluric Correction
+
+```bash
+# Setup molecfit
 python scripts/make_xsh_molecfit_sof.py \
-  --reduction-root /path/to/xshoo_reduction \
+  --reduction-root $(pwd) \
   --telluriccorrdir /opt/local/
 
-# Step 2: Run telluric correction
+# Run telluric correction
 ./red/telluric_molecfit/run_molecfit.sh
-
-# Step 3: Plot telluric-corrected spectrum
-python scripts/plot_spectra.py --tellcorr
 ```
 
-### Workflow 3: Filter by Target Name
+### Spectrum Visualization
 
 ```bash
-# Reduce only specific flux standard
-python scripts/make_response_sof.py raw.txt calib.txt --target-name "EG274"
+# Basic spectrum plot
+python scripts/plot_spectra.py
 
-# Reduce only specific science target
-python scripts/make_full_sof.py raw.txt calib.txt --target-name "Fairall49"
+# Telluric-corrected spectrum
+python scripts/plot_spectra.py --tellcorr
+
+# Custom options
+python scripts/plot_spectra.py \
+  --wavelength-min 400 \
+  --wavelength-max 2000 \
+  --flux-min 1e-17 \
+  --flux-max 1e-13 \
+  --format pdf \
+  --dpi 300
 ```
 
 ---
@@ -184,44 +333,56 @@ python scripts/make_full_sof.py raw.txt calib.txt --target-name "Fairall49"
 ## Command-Line Options
 
 ### inspect_frames.py
+
 ```bash
-python scripts/inspect_frames.py raw_filelist.txt
+python scripts/inspect_frames.py raw_filelist.txt [--output-calib calib_filelist.txt]
 ```
-**Purpose:** Identify frame types in your data
+
+**Options:**
+- `filelist` - Input file list (required)
+- `--output-calib PATH` - Generate calib_filelist.txt from calibration frames
 
 ### make_response_sof.py
+
 ```bash
 python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt [OPTIONS]
 ```
+
 **Options:**
 - `--outdir SOF_DIR` - Output directory for SOF files (default: `sof/response`)
 - `--prefix PREFIX` - Prefix for SOF files (default: `response`)
 - `--target-name NAME` - Filter by specific target name
 
 ### make_full_sof.py
+
 ```bash
 python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt [OPTIONS]
 ```
+
 **Options:**
 - `--outdir SOF_DIR` - Output directory for SOF files (default: `sof/byarm`)
 - `--prefix PREFIX` - Prefix for SOF files (default: `scired`)
 - `--script-name NAME` - Name of generated script (default: `run_scired.sh`)
 
 ### make_xsh_molecfit_sof.py
+
 ```bash
 python scripts/make_xsh_molecfit_sof.py --reduction-root PATH [OPTIONS]
 ```
+
 **Options:**
-- `--reduction-root PATH` - Path to xshoo_reduction directory (required)
+- `--reduction-root PATH` - Path to reduction directory (required)
 - `--arms ARM1 ARM2` - Arms to run: VIS NIR (default: VIS NIR)
 - `--telluriccorrdir PATH` - Set TELLURICCORRDIR (pipeline install root)
 - `--wave-include-vis WAVES` - WAVE_INCLUDE boundaries for VIS (microns)
 - `--wave-include-nir WAVES` - WAVE_INCLUDE boundaries for NIR (microns)
 
 ### plot_spectra.py
+
 ```bash
 python scripts/plot_spectra.py [OPTIONS]
 ```
+
 **Options:**
 - `--data-dir DIR` - Science data directory (default: `red/science`)
 - `--tellcorr` - Use telluric-corrected spectra (VIS/NIR only)
@@ -235,9 +396,32 @@ python scripts/plot_spectra.py [OPTIONS]
 
 ---
 
+## DPR.TYPE and DPR.TECH Values
+
+### DPR.TYPE Values
+
+| Value | Description | Usage |
+|-------|-------------|-------|
+| `STD,FLUX` | Flux standard star | Response curve creation |
+| `OBJECT` | Science target | Science data reduction |
+| `BIAS` | Bias frame | Calibration |
+| `FLAT` or `LAMP,FLAT` | Flat field | Calibration |
+| `DARK` | Dark frame | Calibration (NIR optional) |
+| `WAVE` or `LAMP,WAVE` | Wavelength calibration | Calibration |
+
+### DPR.TECH Values
+
+| Value | Description |
+|-------|-------------|
+| `ECHELLE,SLIT,NODDING` | Nodding mode (default, recommended) |
+| `ECHELLE,SLIT,STARED` | Stared mode |
+
+---
+
 ## Troubleshooting
 
 ### "No flux standard frames found"
+
 **Cause:** DPR.TYPE is not "STD,FLUX" or target name not recognized
 
 **Solution:**
@@ -250,6 +434,7 @@ grep "STD,FLUX" raw_filelist.txt
 ```
 
 ### "Unrecognized frame tag"
+
 **Cause:** Pipeline expects specific frame tag format
 
 **Solution:** Scripts auto-generate correct tags. Check SOF file:
@@ -258,100 +443,62 @@ cat sof/response/response_*.sof
 ```
 
 ### "Missing MASTER_DARK_NIR"
+
 **Cause:** No dark frame with matching exposure time
 
 **Solutions:**
-1. Create MASTER_DARK_NIR from available darks
-2. For short exposures, NODDING mode may work without dark
+1. For NODDING mode, dark frames are optional (pair subtraction removes dark current)
+2. Create MASTER_DARK_NIR from available darks if needed
 
 ### Flux calibration not applied
+
 **Cause:** Response curve files not found or wrong format
 
 **Solution:**
 ```bash
 # Check if response files exist
-ls proc_calib/RESPONSE_*
+ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
 
-# Copy from flux standard reduction
+# The scripts automatically find these files
+# If using manual workflow, copy to proc_calib/:
 cp red/response/*/FLUX_SLIT_MERGE1D_*.fits proc_calib/
-mv proc_calib/FLUX_SLIT_MERGE1D_UVB.fits proc_calib/RESPONSE_MERGE1D_SLIT_UVB.fits
 ```
+
+### "Image sizes don't match"
+
+**Cause:** Calibration file has different binning than science data
+
+**Solution:** Ensure calibration files match science data binning (1x1, 1x2, 2x2)
 
 ---
 
 ## Dependencies
 
 ### Required Software
-- **X-Shooter pipeline** (esopipe-xshoo) - via MacPorts or ESO
-- **Python 3.8+** with standard libraries
 
-### Required Python Packages
+**X-Shooter Pipeline (esopipe-xshoo):**
+```bash
+# Via MacPorts (macOS)
+sudo port install esopipe-xshoo esopipe-xshoo-datastatic
+
+# Or from ESO
+# Download from: https://www.eso.org/sci/software/pipe_aero.html
+```
+
+**Python 3.8+** with packages:
 ```bash
 pip install astropy matplotlib numpy
 ```
 
 ### Pipeline Configuration
-Edit `STATIC_CALIB_DIR` in scripts to point to your X-Shooter calibration directory:
 
-```python
-STATIC_CALIB_DIR = Path("/opt/local/var/macports/software/esopipe-xshoo-datastatic/...")
-```
+The scripts use static calibration files from the X-Shooter pipeline. The default path is:
 
-**MacPorts default:**
 ```python
 STATIC_CALIB_DIR = Path("/opt/local/var/macports/software/esopipe-xshoo-datastatic/esopipe-xshoo-datastatic-3.8.3_2.darwin_24.noarch/opt/local/share/esopipes/datastatic/xshoo-3.8.3")
 ```
 
----
-
-## File Locations
-
-**Package:**
-```
-/Users/shangguan/Softwares/my_modules/xshooter-skills/
-```
-
-**Scripts:**
-```
-/Users/shangguan/Softwares/my_modules/xshooter-skills/scripts/
-├── inspect_frames.py              # Frame diagnostics
-├── make_response_sof.py           # Flux standard reduction
-├── make_full_sof.py               # Science target reduction
-├── make_xsh_molecfit_sof.py       # Telluric correction setup
-└── plot_spectra.py                # Spectrum visualization
-```
-
-**Documentation:**
-```
-/Users/shangguan/Softwares/my_modules/xshooter-skills/README.md
-```
-
----
-
-## DPR.TYPE and DPR.TECH Values
-
-### DPR.TYPE Values
-- `STD,FLUX` - Flux standard star
-- `OBJECT` - Science target
-- `BIAS` - Bias frame
-- `FLAT` - Flat field
-- `DARK` - Dark frame
-
-### DPR.TECH Values
-- `ECHELLE,SLIT,NODDING` - Nodding mode (default)
-- `ECHELLE,SLIT,STARED` - Stared mode
-
----
-
-## Tips for Best Results
-
-1. **Always run `inspect_frames.py` first** to understand your data
-2. **Check SOF file contents** before running reduction scripts
-3. **Keep raw_filelist.txt and calib_filelist.txt updated** as you add new data
-4. **Organize by night**: Process each night separately for easier management
-5. **Verify calibration files**: Ensure biases, flats, and waves are available for each night
-6. **NODDING mode benefits**: Dark current automatically removed via pair subtraction
-7. **Telluric correction**: Only applies to VIS and NIR arms (UVB has no telluric absorption)
+Edit this in the scripts if your installation is different.
 
 ---
 
@@ -369,6 +516,19 @@ STATIC_CALIB_DIR = Path("/opt/local/var/macports/software/esopipe-xshoo-datastat
 
 ---
 
+## Tips for Best Results
+
+1. **Download complete datasets**: Always download both science frames AND associated calibrations from ESO
+2. **Organize by OB**: Keep files organized by Observation Block for easier tracking
+3. **Check frame types first**: Use `inspect_frames.py` before starting reduction
+4. **Process flux standards first**: Create response curves before reducing science targets
+5. **Verify calibrations**: Ensure you have bias, flat, and wave calibrations for each night
+6. **NODDING mode preferred**: Automatic pair subtraction removes dark current
+7. **Telluric correction optional**: Only needed for VIS and NIR arms (UVB has no telluric absorption)
+8. **Check SOF files**: Verify SOF file contents before running pipeline recipes
+
+---
+
 ## Notes
 
 - All scripts handle target names with spaces correctly (tab-separated parsing)
@@ -376,3 +536,4 @@ STATIC_CALIB_DIR = Path("/opt/local/var/macports/software/esopipe-xshoo-datastat
 - Telluric correction soft links are automatically created to `red/science/` directories
 - The pipeline creates intermediate products in-place in the current working directory
 - Generated run scripts `cd` into each arm directory before calling esorex
+- Static calibration files are automatically located by the scripts
