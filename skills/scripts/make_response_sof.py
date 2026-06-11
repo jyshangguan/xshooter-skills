@@ -179,8 +179,8 @@ def choose_best_calib(
     biny: int = 1,
 ) -> Optional[CalibEntry]:
     cands = [e for e in entries if e.pro_catg == pro_catg and (e.arm == arm or e.arm == "*")]
-    # Filter by binning match
-    cands = [e for e in cands if e.binx == binx and e.biny == biny]
+    # NOTE: Binning filter removed - X-Shooter pipeline handles resampling automatically
+    # The pipeline can use calibrations with different binning than science frames
     if require_exptime_match and std_exptime is not None:
         c2 = []
         for e in cands:
