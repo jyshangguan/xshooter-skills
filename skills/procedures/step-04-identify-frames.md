@@ -191,9 +191,9 @@ grep -c "BIAS" calib_filelist.txt
 # Mark Step 4 as complete and update current step to 5
 sed -i '' 's/\- \[ \] Step 4/\- [x] Step 4/' todo.md
 sed -i '' 's/Step 4 ← **CURRENT**/Step 5 ← **CURRENT**/' todo.md
-sed -i '' 's/Step 4 - Identify Frames/Step 5 - Process Calibrations/' todo.md
+sed -i '' 's/Step 4 - Identify Frames/Step 5 - Reduce Flux Standard/' todo.md
 sed -i '' 's/Next: Step 4/Next: Step 5/' todo.md
-sed -i '' 's/Completed: 3\/9/Completed: 4\/9/' todo.md
+sed -i '' 's/Completed: 3\/8/Completed: 4\/8/' todo.md
 
 # Verify the update
 grep "← \*\*CURRENT\*\*" todo.md
