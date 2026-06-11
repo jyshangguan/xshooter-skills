@@ -73,35 +73,43 @@ test -f raw_filelist.txt || echo "Need to create raw_filelist.txt"
 
 ---
 
-## Inspect Your Frames
+## Generate File Lists
 
-Use `inspect_frames.py` to diagnose your data:
+Generate both file lists from your FITS files:
+
+```bash
+# Generate raw_filelist.txt (science frames: flux standards, science targets)
+python scripts/make_raw_filelist.py raw/
+
+# Generate calib_filelist.txt (calibration frames: BIAS, FLAT, WAVE, DARK)
+python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
+
+# Optional: Scan for additional processed calibrations in other directories
+python scripts/make_calib_filelist.py -r raw/ -p proc_calib/ -p calib/
+```
+
+**What these scripts do:**
+- Scan raw/ directories for FITS files (supports both flat and arm-subdirectory structures)
+- Read FITS headers using ESO keyword format
+- Categorize frames by type (SCIENCE, FLUX_STD, BIAS, FLAT, etc.)
+- Report missing or incomplete frame types
+- Generate tab-separated file lists
+
+---
+
+## Inspect Your Frames (Optional)
+
+Use `inspect_frames.py` to analyze existing file lists:
 
 ```bash
 python scripts/inspect_frames.py raw_filelist.txt
 ```
 
-This analyzes FITS headers and reports:
+This analyzes and reports:
 - Frame types (DPR.TYPE)
 - Observation technique (DPR.TECH)
 - Arm (SEQ.ARM)
 - Target names (OBS.TARG.NAME)
-
----
-
-## Generate Calibration File List
-
-Create a separate list for calibration frames:
-
-```bash
-python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
-```
-
-This automatically identifies:
-- BIAS frames
-- FLAT/LAMP frames
-- WAVE/ORDER frames
-- DARK frames
 
 ---
 
