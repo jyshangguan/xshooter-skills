@@ -6,6 +6,27 @@
 
 ## Prerequisites
 
+## ⚠️ Check Todo List First
+
+**⚠️ CRITICAL:** Before starting ANY work, check your todo.md:
+
+```bash
+# Verify todo list exists
+test -f todo.md || echo "ERROR: todo.md not found. Return to Step 3 to create it."
+
+# Check current step
+grep "← \*\*CURRENT\*\*" todo.md
+# Expected: Should show "Step 6B ← **CURRENT**"
+
+# If it shows a different step, you're on the wrong step!
+```
+
+**⚠️ REMEMBER:** Always check todo list at the BEGINNING of EVERY step!
+
+---
+
+## Verify Previous Step Completion
+
 **Before proceeding, verify you have completed Step 6A:**
 
 ```bash
@@ -131,6 +152,32 @@ ls red/science/*/SCI_SLIT_MERGE1D_*.fits
 **✅ Ready for Step 7 when:** Flux-calibrated science spectra exist for all arms.
 
 **⏭️ Skipping telluric correction?** Proceed directly to [Step 8: Visualize Spectra](../step-08-visualize-spectra.md)
+
+---
+
+## Update Todo List
+
+**⚠️ CRITICAL:** Before proceeding to Step 7, update your todo.md:
+
+```bash
+# Mark Step 6B as complete and update current step to 7
+sed -i '' 's/\- \[ \] Step 6B/\- [x] Step 6B/' todo.md
+sed -i '' 's/Step 6B ← **CURRENT**/Step 7 ← **CURRENT**/' todo.md
+sed -i '' 's/Step 6B - Science Target Reduction/Step 7 - Telluric Correction/' todo.md
+sed -i '' 's/Next: Step 6B/Next: Step 7/' todo.md
+sed -i '' 's/Completed: 6\/9/Completed: 7\/9/' todo.md
+
+# Verify the update
+grep "← \*\*CURRENT\*\*" todo.md
+# Should show: "Step 7 ← **CURRENT**"
+
+# ⏭️ If skipping telluric correction, update to Step 8:
+# sed -i '' 's/Step 7 ← **CURRENT**/Step 8 ← **CURRENT**/' todo.md
+# sed -i '' 's/Step 7 - Telluric Correction/Step 8 - Visualize Spectra/' todo.md
+# sed -i '' 's/Next: Step 7/Next: Step 8/' todo.md
+```
+
+**⚠️ REMEMBER:** Always update todo.md after completing each step!
 
 ---
 

@@ -164,6 +164,52 @@ grep "BIAS" calib_filelist.txt  # Should show BIAS frames
 
 ---
 
+## ⚠️ Todo List System (CRITICAL)
+
+**⚠️ IMPORTANT:** This workflow uses a todo list system for progress tracking.
+
+**How it works:**
+1. **Step 3** creates `todo.md` in your working directory
+2. **Every step** begins by checking the todo list
+3. **Every step** updates the todo list after completion
+4. **Final step** marks the workflow as complete
+
+**⚠️ CRITICAL RULES:**
+- **⚠️ Check todo list at the BEGINNING of EVERY step**
+- **⚠️ Update todo list after completing EACH step**
+- **⚠️ Keep this procedure for EVERY task**
+
+**Example todo.md structure:**
+```markdown
+# X-Shooter Data Reduction Workflow Checklist
+
+## Workflow Steps
+
+- [x] Step 1: Download Files from ESO Archive
+- [x] Step 2: Inspect and Decompress Downloaded Files
+- [x] Step 3: Organize Files in Directory Structure
+- [ ] Step 4: Identify Frames and Generate File Lists ← **CURRENT**
+- [ ] Step 5: Process Static Calibration Files
+- [ ] Step 6A: Reduce Flux Standard (Create Response Curves)
+- [ ] Step 6B: Reduce Science Targets with Flux Calibration
+- [ ] Step 7: Apply Telluric Correction (Optional)
+- [ ] Step 8: Visualize Final Spectra
+
+## Progress Tracking
+
+- **Completed:** 3/9 steps (33%)
+- **Current:** Step 4 - Identify Frames
+- **Next:** Step 5 - Process Calibrations
+```
+
+**Benefits:**
+- Persistent progress tracking in your working directory
+- Clear visual indication of current step
+- Prevents skipping steps or losing track
+- Provides a completion record for your work
+
+---
+
 ## Next Steps
 
 Choose your starting point:

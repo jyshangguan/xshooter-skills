@@ -6,6 +6,27 @@
 
 ## Prerequisites
 
+## ⚠️ Check Todo List First
+
+**⚠️ CRITICAL:** Before starting ANY work, check your todo.md:
+
+```bash
+# Verify todo list exists
+test -f todo.md || echo "ERROR: todo.md not found. Return to Step 3 to create it."
+
+# Check current step
+grep "← \*\*CURRENT\*\*" todo.md
+# Expected: Should show "Step 5 ← **CURRENT**"
+
+# If it shows a different step, you're on the wrong step!
+```
+
+**⚠️ REMEMBER:** Always check todo list at the BEGINNING of EVERY step!
+
+---
+
+## Verify Previous Step Completion
+
 **Before proceeding, verify you have completed Step 4:**
 
 ```bash
@@ -101,6 +122,27 @@ echo $TELLURICCORRDIR
 ```
 
 **✅ Ready for Step 6A when:** Calibration file list contains all required frame types.
+
+---
+
+## Update Todo List
+
+**⚠️ CRITICAL:** Before proceeding to Step 6A, update your todo.md:
+
+```bash
+# Mark Step 5 as complete and update current step to 6A
+sed -i '' 's/\- \[ \] Step 5/\- [x] Step 5/' todo.md
+sed -i '' 's/Step 5 ← **CURRENT**/Step 6A ← **CURRENT**/' todo.md
+sed -i '' 's/Step 5 - Process Calibrations/Step 6A - Flux Standard Reduction/' todo.md
+sed -i '' 's/Next: Step 5/Next: Step 6A/' todo.md
+sed -i '' 's/Completed: 4\/9/Completed: 5\/9/' todo.md
+
+# Verify the update
+grep "← \*\*CURRENT\*\*" todo.md
+# Should show: "Step 6A ← **CURRENT**"
+```
+
+**⚠️ REMEMBER:** Always update todo.md after completing each step!
 
 ---
 

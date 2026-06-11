@@ -6,6 +6,28 @@
 
 ## Prerequisites
 
+## ⚠️ Check Todo List First
+
+**⚠️ CRITICAL:** Before starting ANY work, check your todo.md:
+
+```bash
+# Verify todo list exists
+test -f todo.md || echo "ERROR: todo.md not found. Return to Step 3 to create it."
+
+# Check current step
+grep "← \*\*CURRENT\*\*" todo.md
+# Expected: Should show "Step 4 ← **CURRENT**"
+
+# If it shows a different step, you're on the wrong step!
+# If todo.md doesn't exist, return to Step 3 to create it
+```
+
+**⚠️ REMEMBER:** Always check todo list at the BEGINNING of EVERY step!
+
+---
+
+## Verify Previous Step Completion
+
 **Before proceeding, verify you have completed Step 3:**
 
 ```bash
@@ -128,6 +150,27 @@ grep -c "BIAS" calib_filelist.txt
 ```
 
 **✅ Ready for Step 5 when:** Both file lists exist and contain calibration frames.
+
+---
+
+## Update Todo List
+
+**⚠️ CRITICAL:** Before proceeding to Step 5, update your todo.md:
+
+```bash
+# Mark Step 4 as complete and update current step to 5
+sed -i '' 's/\- \[ \] Step 4/\- [x] Step 4/' todo.md
+sed -i '' 's/Step 4 ← **CURRENT**/Step 5 ← **CURRENT**/' todo.md
+sed -i '' 's/Step 4 - Identify Frames/Step 5 - Process Calibrations/' todo.md
+sed -i '' 's/Next: Step 4/Next: Step 5/' todo.md
+sed -i '' 's/Completed: 3\/9/Completed: 4\/9/' todo.md
+
+# Verify the update
+grep "← \*\*CURRENT\*\*" todo.md
+# Should show: "Step 5 ← **CURRENT**"
+```
+
+**⚠️ REMEMBER:** Always update todo.md after completing each step!
 
 ---
 

@@ -6,6 +6,27 @@
 
 ## Prerequisites
 
+## ⚠️ Check Todo List First
+
+**⚠️ CRITICAL:** Before starting ANY work, check your todo.md:
+
+```bash
+# Verify todo list exists
+test -f todo.md || echo "ERROR: todo.md not found. Return to Step 3 to create it."
+
+# Check current step
+grep "← \*\*CURRENT\*\*" todo.md
+# Expected: Should show "Step 6A ← **CURRENT**"
+
+# If it shows a different step, you're on the wrong step!
+```
+
+**⚠️ REMEMBER:** Always check todo list at the BEGINNING of EVERY step!
+
+---
+
+## Verify Previous Step Completion
+
 **Before proceeding, verify you have completed Step 5:**
 
 ```bash
@@ -124,6 +145,27 @@ ls -lh red/response/*/FLUX_SLIT_MERGE1D_*.fits
 ```
 
 **✅ Ready for Step 6B when:** Response curve files exist for all three arms.
+
+---
+
+## Update Todo List
+
+**⚠️ CRITICAL:** Before proceeding to Step 6B, update your todo.md:
+
+```bash
+# Mark Step 6A as complete and update current step to 6B
+sed -i '' 's/\- \[ \] Step 6A/\- [x] Step 6A/' todo.md
+sed -i '' 's/Step 6A ← **CURRENT**/Step 6B ← **CURRENT**/' todo.md
+sed -i '' 's/Step 6A - Flux Standard Reduction/Step 6B - Science Target Reduction/' todo.md
+sed -i '' 's/Next: Step 6A/Next: Step 6B/' todo.md
+sed -i '' 's/Completed: 5\/9/Completed: 6\/9/' todo.md
+
+# Verify the update
+grep "← \*\*CURRENT\*\*" todo.md
+# Should show: "Step 6B ← **CURRENT**"
+```
+
+**⚠️ REMEMBER:** Always update todo.md after completing each step!
 
 ---
 

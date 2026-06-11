@@ -6,7 +6,28 @@
 
 ## Prerequisites
 
-**Before proceeding, verify you have completed Step 6B:**
+## ⚠️ Check Todo List First
+
+**⚠️ CRITICAL:** Before starting ANY work, check your todo.md:
+
+```bash
+# Verify todo list exists
+test -f todo.md || echo "ERROR: todo.md not found. Return to Step 3 to create it."
+
+# Check current step
+grep "← \*\*CURRENT\*\*" todo.md
+# Expected: Should show "Step 8 ← **CURRENT**"
+
+# If it shows a different step, you're on the wrong step!
+```
+
+**⚠️ REMEMBER:** Always check todo list at the BEGINNING of EVERY step!
+
+---
+
+## Verify Previous Step Completion
+
+**Before proceeding, verify you have completed Step 6B (or Step 7 if telluric correction was applied):**
 
 ```bash
 # Science spectra exist (flux-calibrated)
@@ -129,6 +150,37 @@ ls -lh spectra_*.png
 ```
 
 **✅ Workflow complete when:** Plot file exists and displays correctly.
+
+---
+
+## Update Todo List - Mark Workflow Complete
+
+**⚠️ CRITICAL:** After completing Step 8, mark your workflow as complete:
+
+```bash
+# Mark Step 8 as complete
+sed -i '' 's/\- \[ \] Step 8/\- [x] Step 8/' todo.md
+sed -i '' 's/Step 8 ← **CURRENT**/Step 8 ← **COMPLETED**/' todo.md
+sed -i '' 's/Completed: 8\/9/Completed: 9\/9 ✅/' todo.md
+sed -i '' 's/Status: In Progress/Status: COMPLETED ✅/' todo.md
+sed -i '' 's/$(date)/$(date)/' todo.md
+
+# Add completion date
+echo "" >> todo.md
+echo "**Completed:** $(date)" >> todo.md
+echo "**Final Products:**" >> todo.md
+echo "- SCI_SLIT_FLUX_MERGE1D_UVB.fits" >> todo.md
+echo "- SCI_SLIT_FLUX_MERGE1D_VIS.fits" >> todo.md
+echo "- SCI_SLIT_FLUX_MERGE1D_NIR.fits" >> todo.md
+echo "- spectra_*.png (visualization)" >> todo.md
+
+# Verify the completion
+cat todo.md | tail -15
+```
+
+**⚠️ CONGRATULATIONS!** You've completed the X-Shooter data reduction workflow!
+
+**⚠️ IMPORTANT:** Keep this todo.md file as a record of your completed work.
 
 ---
 

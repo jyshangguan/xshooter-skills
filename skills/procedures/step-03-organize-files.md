@@ -34,6 +34,40 @@ cd xshoo_target_2019-06-26
 # Create subdirectories
 mkdir raw calibrations response science telluric
 mkdir raw/UVB raw/VIS raw/NIR
+
+# Create todo list for workflow tracking
+cat > todo.md << 'EOF'
+# X-Shooter Data Reduction Workflow Checklist
+
+**Project:** xshoo_target_2019-06-26
+**Created:** $(date)
+**Status:** In Progress
+
+## Workflow Steps
+
+- [ ] Step 1: Download Files from ESO Archive
+- [ ] Step 2: Inspect and Decompress Downloaded Files
+- [ ] Step 3: Organize Files in Directory Structure ← **CURRENT**
+- [ ] Step 4: Identify Frames and Generate File Lists
+- [ ] Step 5: Process Static Calibration Files
+- [ ] Step 6A: Reduce Flux Standard (Create Response Curves)
+- [ ] Step 6B: Reduce Science Targets with Flux Calibration
+- [ ] Step 7: Apply Telluric Correction (Optional)
+- [ ] Step 8: Visualize Final Spectra
+
+## Important Notes
+
+**⚠️ CRITICAL:** Check this todo list at the BEGINNING of EVERY step
+**⚠️ CRITICAL:** Update this todo list after completing EACH step
+**⚠️ CRITICAL:** Keep this procedure for EVERY task
+
+## Progress Tracking
+
+- **Completed:** 2/9 steps (22%)
+- **Current:** Step 3 - Organize Files
+- **Next:** Step 4 - Identify Frames
+
+EOF
 ```
 
 ---
@@ -89,6 +123,24 @@ pwd | grep xshoo
 ```
 
 **✅ Ready for Step 4 when:** Directory structure exists and files are organized by arm.
+
+---
+
+## Update Todo List
+
+**⚠️ CRITICAL:** Before proceeding to Step 4, update your todo.md:
+
+```bash
+# Mark Step 3 as complete and update current step to 4
+sed -i '' 's/\- \[ \] Step 1/\- [x] Step 1/' todo.md
+sed -i '' 's/\- \[ \] Step 2/\- [x] Step 2/' todo.md
+sed -i '' 's/\- \[ \] Step 3/\- [x] Step 3/' todo.md
+sed -i '' 's/Step 3 ← **CURRENT**/Step 4 ← **CURRENT**/' todo.md
+sed -i '' 's/Step 3 - Organize Files/Step 4 - Identify Frames/' todo.md
+sed -i '' 's/Completed: 2\/9/Completed: 3\/9/' todo.md
+```
+
+**⚠️ REMEMBER:** Always update todo.md after completing each step!
 
 ---
 
