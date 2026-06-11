@@ -51,10 +51,10 @@ EOF
 
 ## Verify Previous Step Completion
 
-**Before proceeding, verify you have completed Step 5:**
+**Before proceeding, verify you have completed Step 4:**
 
 ```bash
-# Calibration file list exists
+# Calibration file list exists (from Step 4)
 test -f calib_filelist.txt
 # Expected: File exists
 
@@ -67,9 +67,11 @@ grep -E "BIAS|FLAT|WAVE" calib_filelist.txt | cut -f4 | sort -u
 # Expected: BIAS, FLAT, WAVE types
 ```
 
-**If calibration frames are missing:** Return to [Step 5: Process Calibrations](../step-05-process-calibrations.md)
+**If calibration frames are missing:** Return to [Step 4: Identify Frames](step-04-identify-frames.md)
 
-**If no flux standard frames found:** Check [Step 4 troubleshooting](../step-04-identify-frames.md)
+**If no flux standard frames found:** Check [Step 4 troubleshooting](step-04-identify-frames.md)
+
+**Note:** Output directories (`red/`, `sof/`, etc.) will be created automatically by the Python scripts.
 
 ---
 
@@ -91,8 +93,11 @@ python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
 ```
 
 **This creates:**
+- Output directories (`red/`, `sof/`, etc.) if they don't exist
 - SOF files in `sof/response/`
 - Reduction scripts for each arm
+
+**Note:** The Python script automatically creates all necessary directories.
 
 ---
 

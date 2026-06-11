@@ -55,21 +55,22 @@ EOF
 **Before proceeding, verify you have completed Step 3:**
 
 ```bash
-# Working directory structure exists
-ls -d raw unrelated red sof 2>/dev/null
+# Basic directories exist from Step 3
+ls -d raw unrelated phase3_data 2>/dev/null
 # Expected: Directories exist
 
 # FITS files are in raw/
 ls raw/*.fits | head -5
 # Expected: List of FITS files in raw/
 
-# Create raw_filelist.txt if not exists
-test -f raw_filelist.txt || echo "Need to create raw_filelist.txt"
+# todo.md exists (created in Step 3)
+test -f todo.md
+# Expected: No error (todo.md exists)
 ```
 
 **If directories don't exist:** Return to [Step 3: Organize Files](step-03-organize-files.md)
 
-**If file lists don't exist:** Generate them using the commands below
+**Note:** Output directories (`red/`, `sof/`, etc.) will be created automatically by Python scripts in later steps.
 
 ---
 

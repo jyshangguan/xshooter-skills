@@ -1,6 +1,6 @@
 # Step 3: Organize Your Downloaded Files
 
-**Purpose:** Create the working directory structure and organize downloaded files into `raw/` and `unrelated/`.
+**Purpose:** Create simple directories and organize downloaded files into `raw/` and `unrelated/`.
 
 ---
 
@@ -22,27 +22,31 @@ ls *.fits | head -5
 
 ---
 
-## Create Directory Structure
+## Create Basic Directories
 
-**Standard procedure:** Create reduction subdirectories in your working directory.
+Create only the essential directories for file organization:
 
 ```bash
-# Your working directory is typically named like:
-# xshoo_<target>_<date>
-# Example: xshoo_Fairall49_2019-06-25
+# Create basic directories
+mkdir -p raw unrelated phase3_data
 
-# Create simplified reduction subdirectories
-mkdir -p raw unrelated red sof
-mkdir -p sof/response sof/byarm
-mkdir -p red/response/{UVB,VIS,NIR}
-mkdir -p red/science/{UVB,VIS,NIR}
-mkdir -p red/telluric_molecfit/{UVB,VIS,NIR}
-mkdir -p logs/response/{UVB,VIS,NIR}
-mkdir -p logs/science/{UVB,VIS,NIR}
+echo "✅ Created basic directories: raw/, unrelated/, phase3_data/"
+```
 
-# Create directory for ESO pipeline products (we don't use these)
-mkdir -p phase3_data
+**What these directories are for:**
+- **raw/** — All FITS data files to be reduced
+- **unrelated/** — Auxiliary files (download scripts, text files, etc.)
+- **phase3_data/** — ESO pipeline products (if present)
 
+**Note:** Other directories (`red/`, `sof/`, etc.) will be created automatically by Python scripts in later steps.
+
+---
+
+## Create Tracking Files
+
+Create todo list and problem note for workflow tracking:
+
+```bash
 # Create todo list for workflow tracking
 cat > todo.md << 'EOF'
 # X-Shooter Data Reduction Workflow Checklist
@@ -129,30 +133,20 @@ echo "✅ Created todo.md and problem_note.md"
 
 ---
 
-## ⚠️ Separate ESO Pipeline Products
+## Separate ESO Pipeline Products
 
 **⚠️ CRITICAL:** This workflow reduces data from RAW files only.
 
-ESO provides both raw files and pipeline-reduced products. The X-Shooter skills are designed to work with raw data only.
+ESO provides both raw files and pipeline-reduced products. We work with raw data only.
 
 **Files to identify and move:**
-- `ADP.*` files - ESO pipeline-reduced science products
-- These should be moved to `phase3_data/` directory
+- `ADP.*` files — ESO pipeline-reduced products
+- Move these to `phase3_data/` directory
 - We do NOT use these in our reduction workflow
 
-**⚠️ Why we reduce from raw data:**
-- Raw data gives you full control over the reduction process
-- You can apply the latest calibration methods
-- Pipeline products may use outdated calibrations or settings
-- Custom reduction allows better quality control and troubleshooting
-
-**Move pipeline products out of the way:**
 ```bash
 # Check for ESO pipeline products
 ls ADP.* 2>/dev/null | head -5
-
-# Create phase3_data directory for ESO pipeline products
-mkdir -p phase3_data
 
 # Move all ADP.* files to phase3_data
 if ls ADP.* 2>/dev/null >&/dev/null; then
@@ -163,8 +157,6 @@ else
     echo "No ADP files found - continuing with raw data"
 fi
 ```
-
-**Note:** The `phase3_data/` directory contains ESO's pipeline-reduced products. These are kept for reference but are NOT used in our reduction workflow.
 
 ---
 
@@ -178,26 +170,14 @@ mv XSHOO*.fits M.XSH*.fits raw/
 
 # Move auxiliary files to unrelated/
 mv *.txt *.xml downloadScript*.sh unrelated/ 2>/dev/null || true
+
+echo "✅ Moved FITS files to raw/ and auxiliary files to unrelated/"
 ```
 
 **What goes where:**
-- **raw/** — All FITS files to be reduced (`XSHOO*.fits` science frames, `M.XSH*.fits` calibration frames)
+- **raw/** — All FITS files (`XSHOO*.fits` science frames, `M.XSH*.fits` calibration frames)
 - **unrelated/** — Auxiliary files (`.txt`, `.xml`, download scripts, etc.)
 - **phase3_data/** — ESO pipeline products (`ADP.*`) if present
-
-## Tips
-
-- **⚠️ Work from RAW data only:** The X-Shooter skills reduce data from raw XSHOO files, not ESO pipeline products
-- **Keep original filenames:** Don't rename FITS files
-- **Move ADP files out:** Pipeline products (ADP.*) go to phase3_data/ and are not used
-- **Organize by arm:** Prevents confusion between UVB/VIS/NIR data
-- **Document your data:** Use todo.md and problem_note.md to track progress
-
----
-
-## Directory Structure Overview
-
-See [directory-structure.md](../references/directory-structure.md) for the complete layout.
 
 ---
 
@@ -206,9 +186,9 @@ See [directory-structure.md](../references/directory-structure.md) for the compl
 **Before proceeding to Step 4, confirm:**
 
 ```bash
-# Directory structure exists
-ls -ld raw unrelated red sof phase3_data
-# Expected: All directories listed
+# Basic directories exist
+ls -ld raw unrelated phase3_data
+# Expected: All three directories listed
 
 # Raw FITS files are in raw/
 ls raw/*.fits | head -3
@@ -218,24 +198,15 @@ ls raw/*.fits | head -3
 ls *.fits 2>/dev/null
 # Expected: No output (all FITS files moved)
 
-# Auxiliary files moved to unrelated/
-ls unrelated/ | head -3
-# Expected: .txt, .xml, or script files
-
-# No ADP files in working directory (they should be in phase3_data)
-ls ADP.* 2>/dev/null
-# Expected: No output (ADP files moved to phase3_data)
-
-# You're in the working directory
-pwd
-# Expected: Your working directory path
+# todo.md and problem_note.md exist
+test -f todo.md && test -f problem_note.md
+# Expected: No error (files exist)
 ```
 
 **✅ Ready for Step 4 when:**
-- Directory structure exists (`raw`, `unrelated`, `red`, `sof`)
+- Directories `raw/`, `unrelated/`, and `phase3_data/` exist
 - All FITS files are in `raw/`
 - Auxiliary files are in `unrelated/`
-- No ADP files in working directory (moved to phase3_data if present)
 - todo.md and problem_note.md created
 
 ---
