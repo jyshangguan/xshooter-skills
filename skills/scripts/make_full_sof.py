@@ -298,7 +298,16 @@ def main():
         def add_processed(tag: str, required: bool):
             enforce_exptime = tag.startswith("MASTER_DARK_NIR")  # require DIT match for NIR darks
 
-            # First try to find in calib_entries (from calib_filelist.txt)
+            # For response curves, prefer red/response/ (newly created) over calib_filelist.txt
+            # Note: Files are named FLUX_SLIT_MERGE1D_<ARM>.fits but tagged as RESPONSE_MERGE1D_SLIT_<ARM>
+            if tag.startswith("RESPONSE_MERGE1D_SLIT"):
+                arm_tag = tag.split("_")[-1]  # Gets UVB, VIS, or NIR from RESPONSE_MERGE1D_SLIT_XXX
+                response_file = (Path("red/response") / arm_tag / f"FLUX_SLIT_MERGE1D_{arm_tag}.fits").resolve()
+                if response_file.exists():
+                    lines.append(f"{response_file}\t{tag}")  # Use RESPONSE_MERGE1D_SLIT tag
+                    return
+
+            # For other calibrations, try to find in calib_entries (from calib_filelist.txt)
             e = choose_best_calib(
                 calib_entries,
                 pro_catg=tag,
@@ -309,16 +318,6 @@ def main():
                 binx=sci_binx,
                 biny=sci_biny,
             )
-
-            # If not found in calib_entries, check red/response for response files
-            # Note: Files are named FLUX_SLIT_MERGE1D_<ARM>.fits but tagged as RESPONSE_MERGE1D_SLIT_<ARM>
-            if e is None and tag.startswith("RESPONSE_MERGE1D_SLIT"):
-                # Extract arm from tag (UVB, VIS, or NIR)
-                arm_tag = tag.split("_")[-1]  # Gets UVB, VIS, or NIR from RESPONSE_MERGE1D_SLIT_XXX
-                response_file = (Path("red/response") / f"FLUX_SLIT_MERGE1D_{arm_tag}.fits").resolve()
-                if response_file.exists():
-                    lines.append(f"{response_file}\t{tag}")  # Use RESPONSE_MERGE1D_SLIT tag
-                    return
 
             if e is None:
                 if required:
