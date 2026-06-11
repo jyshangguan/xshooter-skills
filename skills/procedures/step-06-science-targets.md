@@ -51,6 +51,25 @@ grep "OBJECT" raw_filelist.txt | head -3
 
 ---
 
+## Note on Binning Differences
+
+**⚠️ Binning differences are NOT a problem!**
+
+Calibration files may have different binning than your science frames. For example:
+- MASTER calibrations from 2019-06-27 with binning 1×2
+- Science frames from 2019-06-26 with binning 1×1
+
+**The X-Shooter pipeline handles this automatically** by resampling calibrations to match the science data format. You do not need to find calibrations with matching binning - the pipeline takes care of this.
+
+**Examples that work fine:**
+- 1×2 calibrations with 1×1 science data ✅
+- Different binning across observation dates ✅
+- Any combination of binning values ✅
+
+**Note:** Proceed with reduction even when calibration and science binning differ.
+
+---
+
 ## Create SOF Files
 
 Generate SOF files and reduction scripts for science targets:

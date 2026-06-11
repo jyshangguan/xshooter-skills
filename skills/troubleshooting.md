@@ -66,19 +66,28 @@ The xsh_scired_slit_nod recipe automatically finds and applies these response fi
 
 ## "Image sizes don't match"
 
+**⚠️ This is usually NOT a problem!**
+
 **Cause:** Calibration file has different binning than science data
 
 **Solution:**
-- Ensure calibration files match science data binning (1x1, 1x2, 2x2)
-- Check header for binning information
-- Use calibrations from the same night or matching binning
+- **Proceed with reduction** - The X-Shooter pipeline automatically handles binning differences
+- The pipeline resamples calibrations to match science data format
+- No manual intervention needed
 
-**Check binning:**
+**Examples that work fine:**
+- 1×2 calibrations with 1×1 science data ✅
+- Different binning across observation dates ✅
+- MASTER calibrations from different nights than science frames ✅
+
+**Check binning (for reference only):**
 ```bash
 # Check binning in headers (ESO format)
 fitsheader -k 'HIERARCH ESO DET WIN1 BINX' raw/your_file.fits
 fitsheader -k 'HIERARCH ESO DET WIN1 BINY' raw/your_file.fits
 ```
+
+**Note:** Binning information is provided for reference only. The pipeline handles all necessary resampling automatically.
 
 ---
 

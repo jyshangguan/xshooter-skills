@@ -177,6 +177,31 @@ ls -lh red/response/*/FLUX_SLIT_MERGE1D_*.fits
 
 ---
 
+## Flux Calibration Frame Tags
+
+**⚠️ Important note on frame tags vs filenames:**
+
+The X-Shooter pipeline uses automatic discovery for response curves. Key points:
+
+- **Output filename:** `FLUX_SLIT_MERGE1D_<ARM>.fits` (what you see in the directory)
+- **Frame tag used by pipeline:** Automatically discovered from filename
+- **How Step 6 uses response curves:** The `xsh_scired_slit_nod` recipe automatically finds and applies `FLUX_SLIT_MERGE1D_*.fits` files
+
+**Verification of flux calibration in Step 6:**
+```bash
+# After Step 6 completes, check if flux calibration was applied:
+ls red/science/*/SCI_SLIT_FLUX_MERGE1D_*.fits
+# Expected: SCI_SLIT_FLUX_MERGE1D files exist (flux-calibrated)
+
+# Compare with non-flux-calibrated version:
+ls red/science/*/SCI_SLIT_MERGE1D_*.fits
+# Expected: SCI_SLIT_MERGE1D files exist (without flux calibration)
+```
+
+**⚠️ Note on esorex manual:** The `esorex --man xsh_scired_slit_nod` documentation may show frame tag `RESPONSE_MERGE1D_SLIT_arm` as expected input. This can be misleading - the pipeline actually discovers response curves by filename pattern, not by frame tag. **Trust the skills workflow** over esorex --man for input file format.
+
+---
+
 ## Update Todo List
 
 **⚠️ CRITICAL:** Before proceeding to Step 6, update your todo.md:

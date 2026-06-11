@@ -80,6 +80,32 @@ python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
 
 ---
 
+## ⚠️ esorex Manual Caveats
+
+**⚠️ The esorex --man documentation may be misleading!**
+
+When you run `esorex --man xsh_scired_slit_nod` (or other X-Shooter recipes), the manual may show frame tags and file formats that don't match the actual file naming conventions used by this workflow.
+
+**Common discrepancies:**
+- Manual shows: `RESPONSE_MERGE1D_SLIT_arm` as expected frame tag
+- Actual behavior: Pipeline discovers files by filename pattern (`FLUX_SLIT_MERGE1D_*.fits`)
+- Manual frame tags: May not reflect actual discovery mechanisms
+
+**Why this happens:**
+- The esorex man pages document internal pipeline frame tags
+- The actual pipeline uses automatic file discovery by pattern matching
+- File naming conventions may differ from internal frame tag names
+
+**What to do:**
+- **Trust the skills workflow** over esorex --man for input file format
+- Follow the Python scripts and procedures in this skill
+- Don't manually create SOF files based on esorex --man frame tags
+- Use the provided verification steps to confirm outputs
+
+**Bottom line:** The skills documentation has been tested with real data. Follow the procedures here rather than trying to interpret esorex man pages.
+
+---
+
 ## Complete Workflow Overview
 
 ```mermaid
