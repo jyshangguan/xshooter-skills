@@ -79,11 +79,10 @@ python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
 ```
 
 **This creates:**
-- Output directories if they don't exist
 - SOF files in `sof/byarm/`
-- Master reduction script: `run_scired.sh`
+- Master reduction script `run_scired.sh` in your working directory
 
-**Note:** The Python script automatically creates all necessary directories.
+**Note:** When you run `./run_scired.sh`, it will automatically create `red/science/` and `logs/science/` directories.
 
 ---
 

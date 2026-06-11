@@ -93,30 +93,31 @@ python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
 ```
 
 **This creates:**
-- Output directories (`red/`, `sof/`, etc.) if they don't exist
 - SOF files in `sof/response/`
-- Reduction scripts for each arm
+- Bash reduction scripts in your working directory (named `run_nod_<TARGET>_<DATE>_<ARM>.sh`)
 
-**Note:** The Python script automatically creates all necessary directories.
+**Note:** The generated bash scripts will automatically create `red/response/` and `logs/response/` directories when you run them.
 
 ---
 
 ## Run Reduction
 
-Execute the reduction scripts for each arm:
+Execute the reduction scripts for each arm (from your working directory):
 
 ```bash
-./sof/response/run_nod_<TARGET>_<DATE>_UVB.sh
-./sof/response/run_nod_<TARGET>_<DATE>_VIS.sh
-./sof/response/run_nod_<TARGET>_<DATE>_NIR.sh
+./run_nod_<TARGET>_<DATE>_UVB.sh
+./run_nod_<TARGET>_<DATE>_VIS.sh
+./run_nod_<TARGET>_<DATE>_NIR.sh
 ```
 
 **Example:**
 ```bash
-./sof/response/run_nod_EG274_V11.03_2019-06-26_UVB.sh
-./sof/response/run_nod_EG274_V11.03_2019-06-26_VIS.sh
-./sof/response/run_nod_EG274_V11.03_2019-06-26_NIR.sh
+./run_nod_EG274_V11.03_2019-06-26_UVB.sh
+./run_nod_EG274_V11.03_2019-06-26_VIS.sh
+./run_nod_EG274_V11.03_2019-06-26_NIR.sh
 ```
+
+**Note:** These scripts are created in your working directory by `make_response_sof.py`. When you run them, they automatically create the `red/response/` and `logs/response/` directories.
 
 ---
 
