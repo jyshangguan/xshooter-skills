@@ -40,38 +40,66 @@ ls *.Z *.gz 2>/dev/null | head -5
 
 ---
 
+## Understanding ESO File Compression
+
+**ESO file compression format:**
+- **Typical format:** `*.Z` (Unix compress format)
+- **Alternative format:** `*.gz` (gzip format) - less common
+- **ESSO archive default:** Downloads are `.Z` compressed
+
+**About .Z files:**
+- `.Z` is the traditional Unix compress format
+- Created with the `compress` command (historic Unix utility)
+- Decompressed with the `uncompress` command
+- Each `.Z` file contains a single compressed FITS file
+
+**Example:**
+```
+XSHOO.2019-06-26T00:27:31.698.fits.Z  →  uncompress  →  XSHOO.2019-06-26T00:27:31.698.fits
+```
+
+---
+
 ## Decompress ALL Files
 
 **Step 1: Count your files before decompression:**
 ```bash
-# Count compressed files
+# Count compressed files by type
 echo "Compressed files:"
-ls -1 *.Z 2>/dev/null | wc -l
-ls -1 *.gz 2>/dev/null | wc -l
+echo "  .Z files: $(ls -1 *.Z 2>/dev/null | wc -l | tr -d ' ')"
+echo "  .gz files: $(ls -1 *.gz 2>/dev/null | wc -l | tr -d ' ')"
 
 # Count uncompressed FITS files
 echo "Uncompressed FITS files:"
-ls -1 *.fits 2>/dev/null | wc -l
+echo "  .fits files: $(ls -1 *.fits 2>/dev/null | wc -l | tr -d ' ')"
 
 # Total expected
-echo "Total files expected:"
-ls -1 2>/dev/null | wc -l
+echo "Total files: $(ls -1 2>/dev/null | wc -l | tr -d ' ')"
 ```
 
-**Step 2: Decompress .Z files (most common for ESO data):**
+**Step 2: Decompress .Z files (TYPICAL for ESO data):**
+
+**The `uncompress` command:**
+- Decompresses Unix `.Z` format files
+- Replaces `file.fits.Z` with `file.fits`
+- Returns exit code 0 on success, non-zero on error
+
 ```bash
-# Decompress all .Z files
+# Decompress all .Z files (typical ESO format)
 for f in *.Z; do
     echo "Decompressing: $f"
     uncompress "$f"
 done
+
+# Alternative: single command (if your shell supports it)
+uncompress *.Z
 
 # Verify no .Z files remain
 ls *.Z 2>/dev/null
 # Expected: No output (all .Z files decompressed)
 ```
 
-**Step 3: Decompress .gz files if present:**
+**Step 3: Decompress .gz files if present (less common):**
 ```bash
 # Decompress all .gz files
 for f in *.gz; do
