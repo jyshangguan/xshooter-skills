@@ -25,6 +25,30 @@ grep "← \*\*CURRENT\*\*" todo.md
 
 ---
 
+## ⚠️ Document Problems
+
+**If you encounter any issues during this step, document them in problem_note.md:**
+
+```bash
+# Example problem entry:
+cat >> problem_note.md << 'EOF'
+
+## Problem [N]: [Brief Title]
+
+### What happened
+[Describe the issue]
+
+### Fix applied
+[How you resolved it]
+
+### Status
+- [x] Resolved
+
+EOF
+```
+
+---
+
 ## Verify Previous Step Completion
 
 **Before proceeding, verify you have completed Step 5:**

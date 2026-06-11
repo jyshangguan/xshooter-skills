@@ -66,7 +66,7 @@ Before proceeding, it's helpful to understand what frames you have:
 ```bash
 # Count files by type using FITS headers
 for f in *.fits; do
-  echo "$(basename $f)  $(fitsheader -k DPR.TYPE -k SEQ.ARM -k OBS.TARG.NAME $f 2>/dev/null | tail -3 | awk '{print $NF}')"
+  echo "$(basename $f)  $(fitsheader -k 'ESO DPR TYPE' -k 'ESO SEQ ARM' -k 'ESO OBS TARG NAME' $f 2>/dev/null | tail -3 | awk '{print $NF}')"
 done | column -t
 ```
 

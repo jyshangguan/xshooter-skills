@@ -51,6 +51,8 @@ proc_calib/M.XSHOOTER.2019-06-26T11:06:21.776.fits	MASTER_BIAS_UVB	BIAS	IMAGE	UV
 
 **Empty columns:** Some columns may be empty (like PRO.CATG for raw files).
 
+**Header keywords vs FITS keywords:** The column headers (e.g., `DPR.TYPE`, `SEQ.ARM`) are file list column names. The actual FITS header keywords use `ESO` prefix (e.g., `ESO DPR TYPE`, `ESO SEQ ARM`, `HIERARCH ESO PRO CATG`). The scripts handle this translation automatically.
+
 ---
 
 ## File List Types

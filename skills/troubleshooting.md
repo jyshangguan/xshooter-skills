@@ -77,8 +77,9 @@ cp red/response/*/FLUX_SLIT_MERGE1D_*.fits proc_calib/
 
 **Check binning:**
 ```bash
-# Check binning in headers
-fitsheader -k HIERARCH.ESO.DET.BIN raw/your_file.fits
+# Check binning in headers (ESO format)
+fitsheader -k 'HIERARCH ESO DET WIN1 BINX' raw/your_file.fits
+fitsheader -k 'HIERARCH ESO DET WIN1 BINY' raw/your_file.fits
 ```
 
 ---
