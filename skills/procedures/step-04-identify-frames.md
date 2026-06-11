@@ -205,4 +205,4 @@ grep "← \*\*CURRENT\*\*" todo.md
 
 ## Next Step
 
-With file lists generated, proceed to [Step 5: Process Static Calibration Files](step-05-process-calibrations.md)
+With file lists generated, proceed to [Step 5: Reduce Flux Standard (Create Response Curves)](step-05-flux-standard.md)

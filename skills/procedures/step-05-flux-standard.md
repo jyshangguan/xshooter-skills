@@ -1,4 +1,4 @@
-# Step 6A: Reduce Flux Standard (Create Response Curves)
+# Step 5: Reduce Flux Standard (Create Response Curves)
 
 **Purpose:** Reduce flux standard star observations to create response curves for flux calibration.
 
@@ -16,7 +16,7 @@ test -f todo.md || echo "ERROR: todo.md not found. Return to Step 3 to create it
 
 # Check current step
 grep "← \*\*CURRENT\*\*" todo.md
-# Expected: Should show "Step 6A ← **CURRENT**"
+# Expected: Should show "Step 5 ← **CURRENT**"
 
 # If it shows a different step, you're on the wrong step!
 ```
@@ -124,7 +124,7 @@ Execute the reduction scripts for each arm:
 - `FLUX_SLIT_MERGE2D_<ARM>.fits` - 2D flux-calibrated spectrum
 - `FLUX_SLIT_ORDER1D_<ARM>.fits` - Per-order 1D flux-calibrated spectra
 
-These response curves are automatically used in Step 6B for flux calibration.
+These response curves are automatically used in Step 6 for flux calibration.
 
 ---
 
@@ -152,7 +152,7 @@ The `xsh_respon_slit_nod` recipe:
 
 ## Verify Completion
 
-**Before proceeding to Step 6B, confirm:**
+**Before proceeding to Step 6, confirm:**
 
 ```bash
 # Response curve products exist for all arms
@@ -168,25 +168,25 @@ ls -lh red/response/*/FLUX_SLIT_MERGE1D_*.fits
 # Expected: File sizes > 0
 ```
 
-**✅ Ready for Step 6B when:** Response curve files exist for all three arms.
+**✅ Ready for Step 6 when:** Response curve files exist for all three arms.
 
 ---
 
 ## Update Todo List
 
-**⚠️ CRITICAL:** Before proceeding to Step 6B, update your todo.md:
+**⚠️ CRITICAL:** Before proceeding to Step 6, update your todo.md:
 
 ```bash
-# Mark Step 6A as complete and update current step to 6B
-sed -i '' 's/\- \[ \] Step 6A/\- [x] Step 6A/' todo.md
-sed -i '' 's/Step 6A ← **CURRENT**/Step 6B ← **CURRENT**/' todo.md
-sed -i '' 's/Step 6A - Flux Standard Reduction/Step 6B - Science Target Reduction/' todo.md
-sed -i '' 's/Next: Step 6A/Next: Step 6B/' todo.md
+# Mark Step 5 as complete and update current step to 6B
+sed -i '' 's/\- \[ \] Step 5/\- [x] Step 5/' todo.md
+sed -i '' 's/Step 5 ← **CURRENT**/Step 6 ← **CURRENT**/' todo.md
+sed -i '' 's/Step 5 - Flux Standard Reduction/Step 6 - Science Target Reduction/' todo.md
+sed -i '' 's/Next: Step 5/Next: Step 6/' todo.md
 sed -i '' 's/Completed: 5\/9/Completed: 6\/9/' todo.md
 
 # Verify the update
 grep "← \*\*CURRENT\*\*" todo.md
-# Should show: "Step 6B ← **CURRENT**"
+# Should show: "Step 6 ← **CURRENT**"
 ```
 
 **⚠️ REMEMBER:** Always update todo.md after completing each step!
@@ -195,4 +195,4 @@ grep "← \*\*CURRENT\*\*" todo.md
 
 ## Next Step
 
-With response curves created, proceed to [Step 6B: Reduce Science Targets](step-06b-science-targets.md) to process your science data.
+With response curves created, proceed to [Step 6: Reduce Science Targets](step-06-science-targets.md) to process your science data.

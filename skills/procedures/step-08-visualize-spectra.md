@@ -51,7 +51,7 @@ EOF
 
 ## Verify Previous Step Completion
 
-**Before proceeding, verify you have completed Step 6B (or Step 7 if telluric correction was applied):**
+**Before proceeding, verify you have completed Step 6 (or Step 7 if telluric correction was applied):**
 
 ```bash
 # Science spectra exist (flux-calibrated)
@@ -67,7 +67,7 @@ python -c "import matplotlib, astropy, numpy"
 # Expected: No import errors
 ```
 
-**If science spectra don't exist:** Return to [Step 6B: Science Targets](step-06-reduce-science/step-06b-science-targets.md)
+**If science spectra don't exist:** Return to [Step 6: Science Targets](step-06-science-targets.md)
 
 **If Python packages missing:** Install with `pip install matplotlib astropy numpy`
 

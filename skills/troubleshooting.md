@@ -53,12 +53,12 @@ Verify frame tags follow pattern: `Arm_DPR.TYPE_ProdCatg`
 **Solution:**
 ```bash
 # Check if response files exist
-ls red/response/*/RESPONSE_MERGE1D_SLIT_*.fits
+ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
 ```
 
-**Verify Step 6A completed:**
+**Verify Step 5 completed:**
 - Response files should exist in `red/response/<ARM>/`
-- File names: `RESPONSE_MERGE1D_SLIT_<ARM>.fits`
+- File names: `FLUX_SLIT_MERGE1D_<ARM>.fits`
 
 The xsh_scired_slit_nod recipe automatically finds and applies these response files during science reduction.
 
@@ -183,5 +183,5 @@ If issues persist:
 ## See Also
 
 - [Step 4: Identify Frames](procedures/step-04-identify-frames.md) - Diagnosing frame types
-- [Step 6A: Flux Standard](procedures/step-06-reduce-science/step-06a-flux-standard.md) - Common flux standard issues
-- [Step 6B: Science Targets](procedures/step-06-reduce-science/step-06b-science-targets.md) - Common science reduction issues
+- [Step 5: Flux Standard](procedures/step-05-flux-standard.md) - Common flux standard issues
+- [Step 6: Science Targets](procedures/step-06-science-targets.md) - Common science reduction issues

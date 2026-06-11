@@ -52,7 +52,7 @@ EOF
 
 ## Verify Previous Step Completion
 
-**Before proceeding, verify you have completed Step 6B:**
+**Before proceeding, verify you have completed Step 6:**
 
 ```bash
 # Science spectra exist
@@ -69,7 +69,7 @@ echo $TELLURICCORRDIR
 # Expected: Path to telluric correction directory (not empty)
 ```
 
-**If science spectra don't exist:** Return to [Step 6B: Science Targets](step-06-reduce-science/step-06b-science-targets.md)
+**If science spectra don't exist:** Return to [Step 6: Science Targets](step-06-science-targets.md)
 
 **If TELLURICCORRDIR is not set:** See [dependencies.md](../dependencies.md) for configuration
 

@@ -57,9 +57,8 @@ cat > todo.md << 'EOF'
 - [ ] Step 2: Inspect and Decompress Downloaded Files
 - [ ] Step 3: Organize Files in Directory Structure ← **CURRENT**
 - [ ] Step 4: Identify Frames and Generate File Lists
-- [ ] Step 5: Process Static Calibration Files
-- [ ] Step 6A: Reduce Flux Standard (Create Response Curves)
-- [ ] Step 6B: Reduce Science Targets with Flux Calibration
+- [ ] Step 5: Reduce Flux Standard (Create Response Curves)
+- [ ] Step 6: Reduce Science Targets with Flux Calibration
 - [ ] Step 7: Apply Telluric Correction (Optional)
 - [ ] Step 8: Visualize Final Spectra
 
@@ -71,7 +70,7 @@ cat > todo.md << 'EOF'
 
 ## Progress Tracking
 
-- **Completed:** 2/9 steps (22%)
+- **Completed:** 2/8 steps (25%)
 - **Current:** Step 3 - Organize Files
 - **Next:** Step 4 - Identify Frames
 
@@ -252,7 +251,7 @@ sed -i '' 's/\- \[ \] Step 2/\- [x] Step 2/' todo.md
 sed -i '' 's/\- \[ \] Step 3/\- [x] Step 3/' todo.md
 sed -i '' 's/Step 3 ← **CURRENT**/Step 4 ← **CURRENT**/' todo.md
 sed -i '' 's/Step 3 - Organize Files/Step 4 - Identify Frames/' todo.md
-sed -i '' 's/Completed: 2\/9/Completed: 3\/9/' todo.md
+sed -i '' 's/Completed: 2\/8/Completed: 3\/8/' todo.md
 ```
 
 **⚠️ REMEMBER:** Always update todo.md after completing each step!

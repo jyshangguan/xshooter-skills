@@ -24,9 +24,8 @@
 - [x] Step 2: Inspect and Decompress Downloaded Files
 - [x] Step 3: Organize Files in Directory Structure
 - [x] Step 4: Identify Frames and Generate File Lists
-- [x] Step 5: Process Static Calibration Files
-- [x] Step 6A: Reduce Flux Standard (Create Response Curves)
-- [x] Step 6B: Reduce Science Targets with Flux Calibration
+- [x] Step 5: Reduce Flux Standard (Create Response Curves)
+- [x] Step 6: Reduce Science Targets with Flux Calibration
 - [ ] Step 7: Apply Telluric Correction (Optional)
 - [ ] Step 8: Visualize Final Spectra
 
@@ -38,9 +37,9 @@
 
 | Arm | Response File | Quality Notes |
 |-----|--------------|---------------|
-| UVB | `RESPONSE_MERGE1D_SLIT_UVB.fits` | [Notes] |
-| VIS | `RESPONSE_MERGE1D_SLIT_VIS.fits` | [Notes] |
-| NIR | `RESPONSE_MERGE1D_SLIT_NIR.fits` | [Notes] |
+| UVB | `FLUX_SLIT_MERGE1D_UVB.fits` | [Notes] |
+| VIS | `FLUX_SLIT_MERGE1D_VIS.fits` | [Notes] |
+| NIR | `FLUX_SLIT_MERGE1D_NIR.fits` | [Notes] |
 
 ### Science Reduction
 
@@ -106,7 +105,7 @@
 
 **Key outputs:**
 - `red/science/[ARM]/SCI_SLIT_FLUX_MERGE1D_[ARM].fits`
-- `red/response/[ARM]/RESPONSE_MERGE1D_SLIT_[ARM].fits`
+- `red/response/[ARM]/FLUX_SLIT_MERGE1D_[ARM].fits`
 - `sof/byarm/scired_*.sof`
 - `sof/response/response_*.sof`
 

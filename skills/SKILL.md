@@ -42,14 +42,13 @@ flowchart LR
     A[Step 1: Download] --> B[Step 2: Inspect]
     B --> C[Step 3: Organize]
     C --> D[Step 4: Identify Frames]
-    D --> E[Step 5: Process Calibrations]
-    E --> F[Step 6A: Flux Standard]
-    F --> G[Step 6B: Science Targets]
-    G --> H[Step 7: Telluric Correction]
-    H --> I[Step 8: Visualize]
+    D --> E[Step 5: Flux Standard]
+    E --> F[Step 6: Science Targets]
+    F --> G[Step 7: Telluric Correction]
+    G --> H[Step 8: Visualize]
     
-    style F fill:#e1f5ff
-    style G fill:#fff4e1
+    style E fill:#e1f5ff
+    style F fill:#fff4e1
 ```
 
 **Key outputs:**
@@ -67,9 +66,8 @@ flowchart LR
 | 2 | [Inspect & Decompress](procedures/step-02-inspect-decompress.md) | Verify and decompress downloaded files |
 | 3 | [Organize Files](procedures/step-03-organize-files.md) | Create directory structure and organize files |
 | 4 | [Identify Frames](procedures/step-04-identify-frames.md) | Diagnose frame types and generate file lists |
-| 5 | [Process Calibrations](procedures/step-05-process-calibrations.md) | Process static calibration files |
-| 6A | [Flux Standard Reduction](procedures/step-06-reduce-science/step-06a-flux-standard.md) | Create response curves from flux standards |
-| 6B | [Science Target Reduction](procedures/step-06-reduce-science/step-06b-science-targets.md) | Reduce science targets with flux calibration |
+| 5 | [Flux Standard Reduction](procedures/step-05-flux-standard.md) | Create response curves from flux standards |
+| 6 | [Science Target Reduction](procedures/step-06-science-targets.md) | Reduce science targets with flux calibration |
 | 7 | [Telluric Correction](procedures/step-07-telluric-correction.md) | Remove atmospheric absorption (VIS/NIR) |
 | 8 | [Visualize Spectra](procedures/step-08-visualize-spectra.md) | Plot and analyze final spectra |
 
@@ -155,7 +153,7 @@ ls *.Z *.gz 2>/dev/null  # Should return no output
 # Before Step 4: Verify directory structure exists (from Step 3)
 ls -d raw/*/ calibrations/  # Should list directories
 
-# Before Step 6A: Verify file lists contain calibration frames
+# Before Step 5: Verify file lists contain calibration frames
 grep "BIAS" calib_filelist.txt  # Should show BIAS frames
 ```
 
@@ -191,17 +189,16 @@ grep "BIAS" calib_filelist.txt  # Should show BIAS frames
 - [x] Step 2: Inspect and Decompress Downloaded Files
 - [x] Step 3: Organize Files in Directory Structure
 - [ ] Step 4: Identify Frames and Generate File Lists ← **CURRENT**
-- [ ] Step 5: Process Static Calibration Files
-- [ ] Step 6A: Reduce Flux Standard (Create Response Curves)
-- [ ] Step 6B: Reduce Science Targets with Flux Calibration
+- [ ] Step 5: Reduce Flux Standard (Create Response Curves)
+- [ ] Step 6: Reduce Science Targets with Flux Calibration
 - [ ] Step 7: Apply Telluric Correction (Optional)
 - [ ] Step 8: Visualize Final Spectra
 
 ## Progress Tracking
 
-- **Completed:** 3/9 steps (33%)
+- **Completed:** 3/8 steps (38%)
 - **Current:** Step 4 - Identify Frames
-- **Next:** Step 5 - Process Calibrations
+- **Next:** Step 5 - Reduce Flux Standard
 ```
 
 **Benefits:**
@@ -222,7 +219,7 @@ grep "BIAS" calib_filelist.txt  # Should show BIAS frames
 **⚠️ CRITICAL RULES:**
 - **⚠️ Create problem_note.md at the START of the workflow**
 - **⚠️ Update problem_note.md WHENEVER a problem is encountered or solved**
-- **⚠️ Create results.md at the END of Step 6B (after science reduction)**
+- **⚠️ Create results.md at the END of Step 6 (after science reduction)**
 - **⚠️ Use the provided templates to ensure consistent report format**
 
 **Report templates are available in `skills/templates/`:**
@@ -282,9 +279,9 @@ Updated scripts to use correct ESO keyword format.
 ## Output Products
 
 ### Flux Calibration
-- UVB: RESPONSE_MERGE1D_SLIT_UVB.fits ✅
-- VIS: RESPONSE_MERGE1D_SLIT_VIS.fits ✅
-- NIR: RESPONSE_MERGE1D_SLIT_NIR.fits ✅
+- UVB: FLUX_SLIT_MERGE1D_UVB.fits ✅
+- VIS: FLUX_SLIT_MERGE1D_VIS.fits ✅
+- NIR: FLUX_SLIT_MERGE1D_NIR.fits ✅
 ```
 
 ---

@@ -365,7 +365,7 @@ def main():
 
         if obs_mode == "NODDING":
             print(f"\n  After running {script_name}, you will have:")
-            print(f"  - red/response/{arm}/RESPONSE_MERGE1D_SLIT_{arm}.fits")
+            print(f"  - red/response/{arm}/FLUX_SLIT_MERGE1D_{arm}.fits")
             print(f"  This is the response curve for flux calibration!")
         else:
             print(f"\n  After running {script_name}, you will have:")

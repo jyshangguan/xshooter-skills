@@ -1,6 +1,6 @@
-# Step 6B: Reduce Science Targets with Flux Calibration
+# Step 6: Reduce Science Targets with Flux Calibration
 
-**Purpose:** Reduce science target observations and apply flux calibration using response curves from Step 6A.
+**Purpose:** Reduce science target observations and apply flux calibration using response curves from Step 5.
 
 ---
 
@@ -16,7 +16,7 @@ test -f todo.md || echo "ERROR: todo.md not found. Return to Step 3 to create it
 
 # Check current step
 grep "← \*\*CURRENT\*\*" todo.md
-# Expected: Should show "Step 6B ← **CURRENT**"
+# Expected: Should show "Step 6 ← **CURRENT**"
 
 # If it shows a different step, you're on the wrong step!
 ```
@@ -27,17 +27,17 @@ grep "← \*\*CURRENT\*\*" todo.md
 
 ## Verify Previous Step Completion
 
-**Before proceeding, verify you have completed Step 6A:**
+**Before proceeding, verify you have completed Step 5:**
 
 ```bash
 # Response curves exist (required for flux calibration)
-ls red/response/*/RESPONSE_MERGE1D_SLIT_*.fits
-# Expected: RESPONSE_MERGE1D_SLIT files for UVB, VIS, NIR
+ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
+# Expected: FLUX_SLIT_MERGE1D files for UVB, VIS, NIR
 
 # Response files are valid
-test -f red/response/UVB/RESPONSE_MERGE1D_SLIT_UVB.fits
-test -f red/response/VIS/RESPONSE_MERGE1D_SLIT_VIS.fits
-test -f red/response/NIR/RESPONSE_MERGE1D_SLIT_NIR.fits
+test -f red/response/UVB/FLUX_SLIT_MERGE1D_UVB.fits
+test -f red/response/VIS/FLUX_SLIT_MERGE1D_VIS.fits
+test -f red/response/NIR/FLUX_SLIT_MERGE1D_NIR.fits
 # Expected: All files exist
 
 # Raw file list contains science target frames
@@ -45,7 +45,7 @@ grep "OBJECT" raw_filelist.txt | head -3
 # Expected: Science target frames listed
 ```
 
-**If response curves don't exist:** Return to [Step 6A: Flux Standard Reduction](step-06a-flux-standard.md)
+**If response curves don't exist:** Return to [Step 5: Flux Standard Reduction](step-05-flux-standard.md)
 
 **If no science target frames found:** Check your raw_filelist.txt
 
@@ -98,7 +98,7 @@ The `xsh_scired_slit_nod` recipe:
 3. Extracts 1D and 2D spectra
 4. **Automatically applies response curves** from `red/response/` for flux calibration
 
-**Automatic flux calibration:** The scripts automatically find and apply the response curves created in Step 6A.
+**Automatic flux calibration:** The scripts automatically find and apply the response curves created in Step 5.
 
 ---
 
@@ -107,8 +107,8 @@ The `xsh_scired_slit_nod` recipe:
 Check that flux calibration was applied:
 
 ```bash
-# Response curves should exist (from Step 6A)
-ls red/response/*/RESPONSE_MERGE1D_SLIT_*.fits
+# Response curves should exist (from Step 5)
+ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
 
 # Science files should be flux-calibrated
 ls red/science/*/SCI_SLIT_FLUX_MERGE1D_*.fits
@@ -121,8 +121,8 @@ If `SCI_SLIT_FLUX` files exist, flux calibration was successful.
 ## Troubleshooting
 
 **Flux calibration not applied**
-- Verify response files exist: `ls red/response/*/RESPONSE_MERGE1D_SLIT_*.fits`
-- Ensure Step 6A was completed first
+- Verify response files exist: `ls red/response/*/FLUX_SLIT_MERGE1D_*.fits`
+- Ensure Step 5 was completed first
 
 **"Image sizes don't match"**
 - Calibration file has different binning than science data
@@ -188,9 +188,9 @@ cat > results.md << 'EOF'
 
 | Arm | Response File | Status |
 |-----|--------------|--------|
-| UVB | RESPONSE_MERGE1D_SLIT_UVB.fits | ✅ |
-| VIS | RESPONSE_MERGE1D_SLIT_VIS.fits | ✅ |
-| NIR | RESPONSE_MERGE1D_SLIT_NIR.fits | ✅ |
+| UVB | FLUX_SLIT_MERGE1D_UVB.fits | ✅ |
+| VIS | FLUX_SLIT_MERGE1D_VIS.fits | ✅ |
+| NIR | FLUX_SLIT_MERGE1D_NIR.fits | ✅ |
 
 ### Science Reduction
 
@@ -208,7 +208,7 @@ cat > results.md << 'EOF'
 
 **Key outputs:**
 - `red/science/[ARM]/SCI_SLIT_FLUX_MERGE1D_[ARM].fits`
-- `red/response/[ARM]/RESPONSE_MERGE1D_SLIT_[ARM].fits`
+- `red/response/[ARM]/FLUX_SLIT_MERGE1D_[ARM].fits`
 
 EOF
 
@@ -224,11 +224,11 @@ echo "✅ Created results.md"
 **⚠️ CRITICAL:** Before proceeding to Step 7, update your todo.md:
 
 ```bash
-# Mark Step 6B as complete and update current step to 7
-sed -i '' 's/\- \[ \] Step 6B/\- [x] Step 6B/' todo.md
-sed -i '' 's/Step 6B ← **CURRENT**/Step 7 ← **CURRENT**/' todo.md
-sed -i '' 's/Step 6B - Science Target Reduction/Step 7 - Telluric Correction/' todo.md
-sed -i '' 's/Next: Step 6B/Next: Step 7/' todo.md
+# Mark Step 6 as complete and update current step to 7
+sed -i '' 's/\- \[ \] Step 6/\- [x] Step 6/' todo.md
+sed -i '' 's/Step 6 ← **CURRENT**/Step 7 ← **CURRENT**/' todo.md
+sed -i '' 's/Step 6 - Science Target Reduction/Step 7 - Telluric Correction/' todo.md
+sed -i '' 's/Next: Step 6/Next: Step 7/' todo.md
 sed -i '' 's/Completed: 6\/9/Completed: 7\/9/' todo.md
 
 # Verify the update

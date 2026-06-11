@@ -190,7 +190,7 @@ python scripts/find_xshoo_paths.py
 ## See Also
 
 - [Step 4: Identify Frames](../procedures/step-04-identify-frames.md) - Using inspect_frames.py
-- [Step 6A: Flux Standard](../procedures/step-06-reduce-science/step-06a-flux-standard.md) - Using make_response_sof.py
-- [Step 6B: Science Targets](../procedures/step-06-reduce-science/step-06b-science-targets.md) - Using make_full_sof.py
+- [Step 5: Flux Standard](../procedures/step-05-flux-standard.md) - Using make_response_sof.py
+- [Step 6: Science Targets](../procedures/step-06-science-targets.md) - Using make_full_sof.py
 - [Step 7: Telluric Correction](../procedures/step-07-telluric-correction.md) - Using make_xsh_molecfit_sof.py
 - [Step 8: Visualize Spectra](../procedures/step-08-visualize-spectra.md) - Using plot_spectra.py
