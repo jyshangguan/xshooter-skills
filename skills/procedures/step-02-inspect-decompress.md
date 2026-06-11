@@ -1,0 +1,74 @@
+# Step 2: Inspect and Decompress Downloaded Files
+
+**Purpose:** Verify downloaded data and decompress any compressed files before organizing.
+
+---
+
+## Why This Step Matters
+
+ESO raw data is often distributed as `.Z` (Unix compress) or `.gz` files. Before organizing files into the directory structure, you should:
+1. Decompress all files
+2. Verify file integrity
+3. Take inventory of what you downloaded
+
+---
+
+## Decompress Files
+
+**Check for compressed files:**
+```bash
+ls *.Z *.gz 2>/dev/null
+```
+
+**Decompress .Z files (common for ESO data):**
+```bash
+for f in *.Z; do uncompress "$f"; done
+```
+
+**Decompress .gz files if present:**
+```bash
+for f in *.gz; do gunzip "$f"; done
+```
+
+**Verify all files are now FITS:**
+```bash
+file *.fits | head
+```
+
+---
+
+## Quick Inventory
+
+Before proceeding, it's helpful to understand what frames you have:
+
+```bash
+# Count files by type using FITS headers
+for f in *.fits; do
+  echo "$(basename $f)  $(fitsheader -k DPR.TYPE -k SEQ.ARM -k OBS.TARG.NAME $f 2>/dev/null | tail -3 | awk '{print $NF}')"
+done | column -t
+```
+
+This helps you:
+- Verify you have all required frame types
+- Identify missing calibration frames
+- Understand your data before organizing
+
+---
+
+## Required Frame Types
+
+Check that you have:
+- **BIAS** - Bias frames (for all arms)
+- **FLAT, LAMP** - Flat field frames (for all arms)
+- **WAVE, ORDER** - Wavelength calibration frames (for all arms)
+- **DARK** - Dark frames (NIR arm only, optional for NODDING mode)
+- **STD,FLUX** - Flux standard star frames
+- **OBJECT** - Science target frames
+
+**Missing calibrations?** Return to the ESO archive to download additional files.
+
+---
+
+## Next Step
+
+Once all files are decompressed and verified, proceed to [Step 3: Organize Files](step-03-organize-files.md)

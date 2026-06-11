@@ -68,30 +68,30 @@ Scripts can also be run from the command line:
 
 ```bash
 # From the repo root (if cloned directly)
-python skills/xshooter/scripts/inspect_frames.py raw_filelist.txt
-python skills/xshooter/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+python skills/scripts/inspect_frames.py raw_filelist.txt
+python skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
 ```
 
 ## Quick Start
 
 ```bash
 # 1. Inspect your data and generate calibration file list
-python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
+python skills/scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
 
 # 2. Reduce flux standard (creates response curves)
-python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+python skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
 ./sof/response/run_nod_*.sh
 
 # 3. Reduce science data with flux calibration
-python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
+python skills/scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
 ./run_scired.sh
 
 # 4. Optional: Apply telluric correction
-python scripts/make_xsh_molecfit_sof.py --reduction-root $(pwd) --telluriccorrdir /opt/local/
+python skills/scripts/make_xsh_molecfit_sof.py --reduction-root $(pwd) --telluriccorrdir /opt/local/
 ./red/telluric_molecfit/run_molecfit.sh
 
 # 5. Plot the final spectrum
-python scripts/plot_spectra.py
+python skills/scripts/plot_spectra.py
 ```
 
 ## Pipeline Configuration
@@ -101,7 +101,7 @@ The scripts require two path configurations specific to your installation.
 ### Auto-detect your paths
 
 ```bash
-python scripts/find_xshoo_paths.py
+python skills/scripts/find_xshoo_paths.py
 ```
 
 This script automatically finds `esorex`, static calibration directories, and molecfit/LBLRTM on both macOS and Linux.
@@ -109,8 +109,8 @@ This script automatically finds `esorex`, static calibration directories, and mo
 ### Create your personal configuration
 
 ```bash
-# Copy the example configuration (located in the skill directory)
-cp config.example config.local
+# Copy the example configuration (located in the skills directory)
+cp skills/config.example config.local
 
 # Edit config.local with the auto-detected paths
 source config.local

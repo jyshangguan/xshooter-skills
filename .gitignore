@@ -220,3 +220,4 @@ __marimo__/
 # X-Shooter Skills - Personal configuration
 # User-specific paths and installation details
 config.local
+develop/

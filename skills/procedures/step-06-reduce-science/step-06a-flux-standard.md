@@ -1,0 +1,86 @@
+# Step 6A: Reduce Flux Standard (Create Response Curves)
+
+**Purpose:** Reduce flux standard star observations to create response curves for flux calibration.
+
+---
+
+## Why Flux Standards First?
+
+Flux standards (like EG274) must be reduced BEFORE science targets because:
+1. Response curves are needed to flux-calibrate science data
+2. The same response curves apply to all science targets observed with the same instrument setup
+3. Processing standards first verifies your calibration setup works
+
+---
+
+## Create SOF Files
+
+Generate SOF files and reduction scripts for flux standard:
+
+```bash
+python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+```
+
+**This creates:**
+- SOF files in `sof/response/`
+- Reduction scripts for each arm
+
+---
+
+## Run Reduction
+
+Execute the reduction scripts for each arm:
+
+```bash
+./sof/response/run_nod_<TARGET>_<DATE>_UVB.sh
+./sof/response/run_nod_<TARGET>_<DATE>_VIS.sh
+./sof/response/run_nod_<TARGET>_<DATE>_NIR.sh
+```
+
+**Example:**
+```bash
+./sof/response/run_nod_EG274_V11.03_2019-06-26_UVB.sh
+./sof/response/run_nod_EG274_V11.03_2019-06-26_VIS.sh
+./sof/response/run_nod_EG274_V11.03_2019-06-26_NIR.sh
+```
+
+---
+
+## Output Products
+
+**Location:** `red/response/<ARM>/`
+
+**Key files:**
+- `FLUX_SLIT_MERGE1D_<ARM>.fits` - 1D flux-calibrated standard spectrum ⭐
+- `FLUX_SLIT_MERGE2D_<ARM>.fits` - 2D flux-calibrated spectrum
+- `FLUX_SLIT_ORDER1D_<ARM>.fits` - Per-order 1D flux-calibrated spectra
+
+These response curves are automatically used in Step 6B for flux calibration.
+
+---
+
+## What the Recipe Does
+
+The `xsh_respon_slit_nod` recipe:
+1. Applies bias, flat, and wavelength calibration
+2. Performs pair subtraction (NODDING mode)
+3. Extracts 1D and 2D spectra
+4. Computes instrument response curve using flux standard reference
+
+---
+
+## Troubleshooting
+
+**"No flux standard frames found"**
+- Verify DPR.TYPE = "STD,FLUX" in raw_filelist.txt
+- Check target name matches
+
+**Response curve quality issues**
+- Verify standard star is appropriate for your observation date
+- Check that all calibrations are present
+
+---
+
+## Next Step
+
+With response curves created, proceed to [Step 6B: Reduce Science Targets](step-06b-science-targets.md) to process your science data.
