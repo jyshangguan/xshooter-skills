@@ -4,6 +4,24 @@
 
 ---
 
+## Prerequisites
+
+**Before proceeding, verify you have completed Step 1:**
+
+```bash
+# Check that FITS files exist in your download directory
+ls *.fits 2>/dev/null | head -5
+
+# Or check for compressed files
+ls *.Z *.gz 2>/dev/null | head -5
+```
+
+**Expected output:** List of FITS files (compressed or uncompressed)
+
+**If no files found:** Return to [Step 1: Download Files](step-01-download.md) to retrieve data from ESO archive.
+
+---
+
 ## Why This Step Matters
 
 ESO raw data is often distributed as `.Z` (Unix compress) or `.gz` files. Before organizing files into the directory structure, you should:
@@ -66,6 +84,28 @@ Check that you have:
 - **OBJECT** - Science target frames
 
 **Missing calibrations?** Return to the ESO archive to download additional files.
+
+---
+
+## Verify Completion
+
+**Before proceeding to Step 3, confirm:**
+
+```bash
+# All files are decompressed
+ls *.Z *.gz 2>/dev/null
+# Expected: No output (all files decompressed)
+
+# FITS files are present
+ls *.fits | wc -l
+# Expected: Count > 0
+
+# Sample FITS file is valid
+file *.fits | head -1
+# Expected: "FITS image data" or similar
+```
+
+**✅ Ready for Step 3 when:** All files are decompressed and FITS files are valid.
 
 ---
 

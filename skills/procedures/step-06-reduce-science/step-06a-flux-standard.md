@@ -4,6 +4,30 @@
 
 ---
 
+## Prerequisites
+
+**Before proceeding, verify you have completed Step 5:**
+
+```bash
+# Calibration file list exists
+test -f calib_filelist.txt
+# Expected: File exists
+
+# Raw file list contains flux standard frames
+grep "STD,FLUX" raw_filelist.txt | head -3
+# Expected: Flux standard frames listed
+
+# All calibration types available
+grep -E "BIAS|FLAT|WAVE" calib_filelist.txt | cut -f4 | sort -u
+# Expected: BIAS, FLAT, WAVE types
+```
+
+**If calibration frames are missing:** Return to [Step 5: Process Calibrations](../step-05-process-calibrations.md)
+
+**If no flux standard frames found:** Check [Step 4 troubleshooting](../step-04-identify-frames.md)
+
+---
+
 ## Why Flux Standards First?
 
 Flux standards (like EG274) must be reduced BEFORE science targets because:
@@ -78,6 +102,28 @@ The `xsh_respon_slit_nod` recipe:
 **Response curve quality issues**
 - Verify standard star is appropriate for your observation date
 - Check that all calibrations are present
+
+---
+
+## Verify Completion
+
+**Before proceeding to Step 6B, confirm:**
+
+```bash
+# Response curve products exist for all arms
+ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
+# Expected: FLUX_SLIT_MERGE1D files for UVB, VIS, NIR
+
+# Response files are valid FITS
+file red/response/*/FLUX_SLIT_MERGE1D_*.fits
+# Expected: "FITS image data" or similar
+
+# Check response files are not empty
+ls -lh red/response/*/FLUX_SLIT_MERGE1D_*.fits
+# Expected: File sizes > 0
+```
+
+**✅ Ready for Step 6B when:** Response curve files exist for all three arms.
 
 ---
 

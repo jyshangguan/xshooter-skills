@@ -4,6 +4,32 @@
 
 ---
 
+## Prerequisites
+
+**Before proceeding, verify you have completed Step 6A:**
+
+```bash
+# Response curves exist (required for flux calibration)
+ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
+# Expected: FLUX_SLIT_MERGE1D files for UVB, VIS, NIR
+
+# Response files are valid
+test -f red/response/UVB/FLUX_SLIT_MERGE1D_UVB.fits
+test -f red/response/VIS/FLUX_SLIT_MERGE1D_VIS.fits
+test -f red/response/NIR/FLUX_SLIT_MERGE1D_NIR.fits
+# Expected: All files exist
+
+# Raw file list contains science target frames
+grep "OBJECT" raw_filelist.txt | head -3
+# Expected: Science target frames listed
+```
+
+**If response curves don't exist:** Return to [Step 6A: Flux Standard Reduction](step-06a-flux-standard.md)
+
+**If no science target frames found:** Check your raw_filelist.txt
+
+---
+
 ## Create SOF Files
 
 Generate SOF files and reduction scripts for science targets:
@@ -80,6 +106,31 @@ If `SCI_SLIT_FLUX` files exist, flux calibration was successful.
 **"Image sizes don't match"**
 - Calibration file has different binning than science data
 - Ensure calibration files match science data binning (1x1, 1x2, 2x2)
+
+---
+
+## Verify Completion
+
+**Before proceeding to Step 7, confirm:**
+
+```bash
+# Flux-calibrated science spectra exist
+ls red/science/*/SCI_SLIT_FLUX_MERGE1D_*.fits
+# Expected: SCI_SLIT_FLUX_MERGE1D files for UVB, VIS, NIR
+
+# Science files are valid FITS
+file red/science/*/SCI_SLIT_FLUX_MERGE1D_*.fits
+# Expected: "FITS image data" or similar
+
+# Verify flux calibration was applied (vs non-flux-calibrated)
+ls red/science/*/SCI_SLIT_FLUX_MERGE1D_*.fits
+ls red/science/*/SCI_SLIT_MERGE1D_*.fits
+# Expected: Both types exist (flux-calibrated and non-flux-calibrated)
+```
+
+**✅ Ready for Step 7 when:** Flux-calibrated science spectra exist for all arms.
+
+**⏭️ Skipping telluric correction?** Proceed directly to [Step 8: Visualize Spectra](../step-08-visualize-spectra.md)
 
 ---
 

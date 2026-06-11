@@ -4,6 +4,30 @@
 
 ---
 
+## Prerequisites
+
+**Before proceeding, verify you have completed Step 6B:**
+
+```bash
+# Science spectra exist (flux-calibrated)
+ls red/science/*/SCI_SLIT_FLUX_MERGE1D_*.fits
+# Expected: SCI_SLIT_FLUX_MERGE1D files for UVB, VIS, NIR
+
+# If telluric correction was applied, check those exist too
+ls red/science/*/SCIENCE_TELLURIC_CORR_*.fits 2>/dev/null
+# Expected: Telluric-corrected files (if Step 7 was completed)
+
+# Python packages are available
+python -c "import matplotlib, astropy, numpy"
+# Expected: No import errors
+```
+
+**If science spectra don't exist:** Return to [Step 6B: Science Targets](step-06-reduce-science/step-06b-science-targets.md)
+
+**If Python packages missing:** Install with `pip install matplotlib astropy numpy`
+
+---
+
 ## Basic Spectrum Plot
 
 Generate a quick plot of your flux-calibrated spectrum:
@@ -83,6 +107,28 @@ Supported formats:
 - PNG (default) - Quick viewing
 - PDF - Publication quality
 - SVG - Vector graphics for editing
+
+---
+
+## Verify Completion
+
+**Confirm your visualization was successful:**
+
+```bash
+# Plot file was created
+ls spectra_*.png
+# Expected: Plot file exists
+
+# Plot file is valid image
+file spectra_*.png
+# Expected: "PNG image data" or similar
+
+# Check file size (should be non-zero)
+ls -lh spectra_*.png
+# Expected: File size > 0
+```
+
+**✅ Workflow complete when:** Plot file exists and displays correctly.
 
 ---
 

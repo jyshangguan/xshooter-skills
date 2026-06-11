@@ -4,6 +4,29 @@
 
 ---
 
+## Prerequisites
+
+**Before proceeding, verify you have completed Step 3:**
+
+```bash
+# Working directory structure exists
+ls -d raw/*/ calibrations/ 2>/dev/null
+# Expected: Directories exist
+
+# FITS files are organized by arm
+find raw/ -name "*.fits" | head -5
+# Expected: List of FITS files in raw subdirectories
+
+# Create raw_filelist.txt if not exists
+test -f raw_filelist.txt || echo "Need to create raw_filelist.txt"
+```
+
+**If directories don't exist:** Return to [Step 3: Organize Files](step-03-organize-files.md)
+
+**If raw_filelist.txt doesn't exist:** Create it manually (see [file-formats.md](../references/file-formats.md))
+
+---
+
 ## Inspect Your Frames
 
 Use `inspect_frames.py` to diagnose your data:
@@ -79,6 +102,32 @@ See [dpr-type-values.md](../references/dpr-type-values.md) for complete referenc
 **Missing calibration frames**
 - Return to ESO archive to download missing calibrations
 - Each night requires associated BIAS, FLAT, and WAVE calibrations
+
+---
+
+## Verify Completion
+
+**Before proceeding to Step 5, confirm:**
+
+```bash
+# File lists exist
+test -f raw_filelist.txt && test -f calib_filelist.txt
+# Expected: Both files exist
+
+# File lists are not empty
+wc -l raw_filelist.txt calib_filelist.txt
+# Expected: Line counts > 1 (header + data)
+
+# File lists have correct format
+head -1 raw_filelist.txt
+# Expected: "FILE	OBS.TARG.NAME	PRO.CATG	DPR.TYPE..."
+
+# Calibrations were found
+grep -c "BIAS" calib_filelist.txt
+# Expected: Count > 0
+```
+
+**✅ Ready for Step 5 when:** Both file lists exist and contain calibration frames.
 
 ---
 

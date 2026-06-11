@@ -4,6 +4,30 @@
 
 ---
 
+## Prerequisites
+
+**Before proceeding, verify you have completed Step 4:**
+
+```bash
+# File lists exist
+test -f raw_filelist.txt && test -f calib_filelist.txt
+# Expected: Both files exist
+
+# Calibration file list contains frames
+grep "BIAS" calib_filelist.txt | head -3
+# Expected: BIAS frames listed
+
+grep "FLAT" calib_filelist.txt | head -3
+# Expected: FLAT frames listed
+
+grep "WAVE" calib_filelist.txt | head -3
+# Expected: WAVE frames listed
+```
+
+**If file lists don't exist or are empty:** Return to [Step 4: Identify Frames](step-04-identify-frames.md)
+
+---
+
 ## Understanding Static Calibrations
 
 **Static calibration files** are master calibration frames provided by ESO:
@@ -55,6 +79,28 @@ Ensure you have:
 - BIAS frames for each arm (UVB, VIS, NIR)
 - FLAT/LAMP frames for each arm
 - WAVE/ORDER frames for each arm
+
+---
+
+## Verify Completion
+
+**Before proceeding to Step 6A, confirm:**
+
+```bash
+# Calibration file list exists and is valid
+test -f calib_filelist.txt && wc -l calib_filelist.txt
+# Expected: Line count > 1 (header + calibration frames)
+
+# All required calibration types are present
+grep -E "BIAS|FLAT|WAVE" calib_filelist.txt | cut -f4 | sort -u
+# Expected: BIAS, FLAT, WAVE types listed
+
+# Pipeline configuration is set (if telluric correction planned)
+echo $TELLURICCORRDIR
+# Expected: Path to telluric correction directory (may be empty if skipping telluric)
+```
+
+**✅ Ready for Step 6A when:** Calibration file list contains all required frame types.
 
 ---
 

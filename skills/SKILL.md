@@ -137,6 +137,33 @@ python scripts/plot_spectra.py
 
 ---
 
+## Workflow Validation
+
+**Each step includes validation checkpoints to ensure proper completion:**
+
+- **Prerequisites:** Each step verifies the previous step was completed successfully
+- **Completion checks:** Each step confirms outputs are ready for the next step
+- **Clear guidance:** If validation fails, you'll know exactly which step to revisit
+
+**Example validation flow:**
+```bash
+# Before Step 3: Verify files are decompressed (from Step 2)
+ls *.Z *.gz 2>/dev/null  # Should return no output
+
+# Before Step 4: Verify directory structure exists (from Step 3)
+ls -d raw/*/ calibrations/  # Should list directories
+
+# Before Step 6A: Verify file lists contain calibration frames
+grep "BIAS" calib_filelist.txt  # Should show BIAS frames
+```
+
+**Benefits:**
+- Catch errors early before they propagate
+- Clear feedback when something is missing
+- Step-by-step confidence that your reduction is on track
+
+---
+
 ## Next Steps
 
 Choose your starting point:

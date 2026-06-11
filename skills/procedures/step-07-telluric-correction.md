@@ -4,6 +4,31 @@
 
 ---
 
+## Prerequisites
+
+**Before proceeding, verify you have completed Step 6B:**
+
+```bash
+# Science spectra exist
+ls red/science/*/SCI_SLIT_FLUX_MERGE1D_*.fits
+# Expected: SCI_SLIT_FLUX_MERGE1D files for UVB, VIS, NIR
+
+# VIS and NIR spectra exist (required for telluric correction)
+test -f red/science/VIS/SCI_SLIT_FLUX_MERGE1D_VIS.fits
+test -f red/science/NIR/SCI_SLIT_FLUX_MERGE1D_NIR.fits
+# Expected: Both files exist
+
+# Pipeline configuration is set
+echo $TELLURICCORRDIR
+# Expected: Path to telluric correction directory (not empty)
+```
+
+**If science spectra don't exist:** Return to [Step 6B: Science Targets](step-06-reduce-science/step-06b-science-targets.md)
+
+**If TELLURICCORRDIR is not set:** See [dependencies.md](../dependencies.md) for configuration
+
+---
+
 ## Understanding Telluric Correction
 
 **What it does:**
@@ -81,6 +106,32 @@ See [dependencies.md](../dependencies.md) for setup details.
 **Molecfit fails**
 - Verify molecfit is installed: `which molecfit`
 - Check LBLRTM data files are present
+
+---
+
+## Verify Completion
+
+**Before proceeding to Step 8, confirm:**
+
+```bash
+# Telluric-corrected spectra exist for VIS and NIR
+ls red/telluric_molecfit/VIS/SCIENCE_TELLURIC_CORR_*.fits
+ls red/telluric_molecfit/NIR/SCIENCE_TELLURIC_CORR_*.fits
+# Expected: Telluric-corrected files for VIS and NIR
+
+# Soft links were created to science directory
+ls -la red/science/VIS/SCIENCE_TELLURIC_CORR_*.fits
+ls -la red/science/NIR/SCIENCE_TELLURIC_CORR_*.fits
+# Expected: Soft links to telluric_molecfit files
+
+# Telluric files are valid FITS
+file red/telluric_molecfit/*/SCIENCE_TELLURIC_CORR_*.fits
+# Expected: "FITS image data" or similar
+```
+
+**✅ Ready for Step 8 when:** Telluric-corrected spectra exist for VIS and NIR arms.
+
+**⏭️ Skipping telluric correction?** Proceed directly to [Step 8: Visualize Spectra](step-08-visualize-spectra.md) with original science spectra.
 
 ---
 
