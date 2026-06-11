@@ -22,13 +22,17 @@ _TS_RE = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+)")
 
 
 def parse_table(path: Path) -> List[Dict[str, str]]:
+    """Parse tab-separated file list, preserving spaces in target names."""
     lines = [ln for ln in path.read_text().splitlines() if ln.strip()]
-    header = re.split(r"\s+", lines[0].strip())
+    # Split by tab to preserve spaces in target names
+    header = [h.strip() for h in lines[0].split("\t")]
     rows: List[Dict[str, str]] = []
     for ln in lines[1:]:
-        parts = re.split(r"\s+", ln.strip())
+        parts = [p.strip() for p in ln.split("\t")]
         if len(parts) < len(header):
             parts += [""] * (len(header) - len(parts))
+        elif len(parts) > len(header):
+            parts = parts[:len(header)]  # Truncate if too many
         rows.append(dict(zip(header, parts)))
     return rows
 
@@ -72,6 +76,46 @@ def calib_exptime_key(row: Dict[str, str]) -> Optional[float]:
         return None
 
 
+def get_procatg(row: Dict[str, str]) -> str:
+    """Get PRO.CATG from row, handling both PRO.CATG and HIERARCH ESO PRO CATG."""
+    # Try hierarchical keyword first (for processed calibrations)
+    catg = row.get("HIERARCH ESO PRO CATG", "").strip()
+    if not catg:
+        # Fall back to PRO.CATG (for raw files)
+        catg = row.get("PRO.CATG", "").strip()
+    return catg
+
+
+def get_binning(filepath: str) -> Tuple[int, int]:
+    """Extract binning from FITS header."""
+    try:
+        from astropy.io import fits
+        with fits.open(filepath) as hdul:
+            hdr = hdul[0].header
+            binx = hdr.get('HIERARCH ESO DET WIN1 BINX', 1)
+            biny = hdr.get('HIERARCH ESO DET WIN1 BINY', 1)
+            return (int(binx), int(biny))
+    except Exception:
+        return (1, 1)  # Default to 1x1 if header reading fails
+
+
+def get_science_binning(row: Dict[str, str]) -> Tuple[int, int]:
+    """Extract binning from science frame row or file."""
+    try:
+        filepath = row.get("FILE", "")
+        if not filepath:
+            return (1, 1)
+        # Try to get binning from DPR.TYPE first (for quick lookup)
+        binx_str = row.get("HIERARCH ESO DET WIN1 BINX", "1")
+        biny_str = row.get("HIERARCH ESO DET WIN1 BINY", "1")
+        if binx_str and binx_str != "1":
+            return (int(binx_str), int(biny_str))
+        # If not in row, read from FITS header
+        return get_binning(filepath)
+    except Exception:
+        return (1, 1)
+
+
 def resolve_in_dirs(p: str, dirs: List[Path]) -> str:
     pp = Path(p)
     if pp.exists():
@@ -91,17 +135,20 @@ class CalibEntry:
     arm: str
     t: Optional[datetime]
     exptime: Optional[float]
+    binx: int = 1
+    biny: int = 1
 
 
 def build_calib_entries(calib_rows: List[Dict[str, str]]) -> List[CalibEntry]:
     out: List[CalibEntry] = []
     for r in calib_rows:
         f = r.get("FILE", "").strip()
-        catg = r.get("PRO.CATG", "").strip()
+        catg = get_procatg(r)
         arm = r.get("SEQ.ARM", "").strip() or "*"
         if not f or not catg:
             continue
         f_res = resolve_in_dirs(f, [Path(".")] + PROC_CALIB_DIRS)
+        binx, biny = get_binning(f_res)
         out.append(
             CalibEntry(
                 file=f_res,
@@ -109,6 +156,8 @@ def build_calib_entries(calib_rows: List[Dict[str, str]]) -> List[CalibEntry]:
                 arm=arm,
                 t=ts_from_filename(f_res),
                 exptime=calib_exptime_key(r),
+                binx=binx,
+                biny=biny,
             )
         )
     return out
@@ -122,8 +171,12 @@ def choose_best_calib(
     sci_exptime: Optional[float],
     require_exptime_match: bool = False,
     exptime_tol: float = 1e-2,
+    binx: int = 1,
+    biny: int = 1,
 ) -> Optional[CalibEntry]:
     cands = [e for e in entries if e.pro_catg == pro_catg and (e.arm == arm or e.arm == "*")]
+    # Filter by binning match
+    cands = [e for e in cands if e.binx == binx and e.biny == biny]
     if require_exptime_match and sci_exptime is not None:
         c2 = []
         for e in cands:
@@ -166,6 +219,7 @@ REQ_PROCESSED = {
     "UVB": ["XSH_MOD_CFG_OPT_2D_UVB", "DISP_TAB_UVB", "MASTER_FLAT_SLIT_UVB", "ORDER_TAB_EDGES_SLIT_UVB", "MASTER_BIAS_UVB"],
     "VIS": ["XSH_MOD_CFG_OPT_2D_VIS", "DISP_TAB_VIS", "MASTER_FLAT_SLIT_VIS", "ORDER_TAB_EDGES_SLIT_VIS", "MASTER_BIAS_VIS"],
     "NIR": ["XSH_MOD_CFG_OPT_2D_NIR", "DISP_TAB_NIR", "MASTER_FLAT_SLIT_NIR", "ORDER_TAB_EDGES_SLIT_NIR", "MASTER_DARK_NIR"],
+    # Note: NIR arm doesn't use MASTER_BIAS, uses MASTER_DARK instead
 }
 OPT_PROCESSED = {
     "UVB": ["RESPONSE_MERGE1D_SLIT_UVB"],  # Response curve for flux calibration
@@ -210,11 +264,9 @@ def main():
         "",
     ]
 
-    def to_rel(p: Path) -> str:
-        try:
-            return str(p.relative_to(Path.cwd()))
-        except ValueError:
-            return str(p)
+    def to_abs(p: Path) -> str:
+        """Convert path to absolute path for SOF files."""
+        return str(p.resolve())
 
     for (tgt, night, arm), rr in groups.items():
         rr = sorted(rr, key=lambda r: r.get("FILE", ""))
@@ -222,6 +274,7 @@ def main():
         times = [t for t in times if t is not None]
         sci_time = times[len(times)//2] if times else datetime.fromisoformat(night + "T00:00:00.000")
         sci_exp = science_exptime_key(rr[0])
+        sci_binx, sci_biny = get_science_binning(rr[0])
 
         out = args.outdir / f"{args.prefix}_{tgt}_{night}_nod_{arm}.sof"
         lines: List[str] = []
@@ -229,11 +282,12 @@ def main():
 
         # 1) raw science frames (this arm only)
         for r in rr:
-            lines.append(f"{r['FILE']}\tOBJECT_SLIT_NOD_{arm}")
+            raw_path = Path(r['FILE']).resolve()
+            lines.append(f"{raw_path}\tOBJECT_SLIT_NOD_{arm}")
 
         # 2) static tables (this arm only)
         for tag, fname in STATIC_TABLES[arm].items():
-            fpath = STATIC_CALIB_DIR / fname
+            fpath = (STATIC_CALIB_DIR / fname).resolve()
             if not fpath.exists():
                 missing.append(f"{tag} (static: {fpath.name})")
             else:
@@ -251,11 +305,13 @@ def main():
                 sci_time=sci_time,
                 sci_exptime=sci_exp,
                 require_exptime_match=enforce_exptime,
+                binx=sci_binx,
+                biny=sci_biny,
             )
 
             # If not found in calib_entries, check proc_calib for RESPONSE files
             if e is None and tag.startswith("RESPONSE_MERGE1D"):
-                response_file = Path(f"proc_calib/{tag}.fits")
+                response_file = Path(f"proc_calib/{tag}.fits").resolve()
                 if response_file.exists():
                     lines.append(f"{response_file}\t{tag}")
                     return
@@ -264,7 +320,9 @@ def main():
                 if required:
                     missing.append(f"{tag} ({arm})")
                 return
-            lines.append(f"{e.file}\t{tag}")
+            # Convert calibration file path to absolute
+            calib_path = Path(e.file).resolve()
+            lines.append(f"{calib_path}\t{tag}")
 
         for tag in REQ_PROCESSED[arm]:
             add_processed(tag, required=True)
@@ -278,7 +336,7 @@ def main():
             for m in missing:
                 print("  -", m)
 
-        sof_path = to_rel(out)
+        sof_path = to_abs(out)
         script_lines.append(
             f"esorex --output-dir=red/science/{arm} --log-dir=logs/science/{arm} "
             f"  xsh_scired_slit_nod {sof_path}"

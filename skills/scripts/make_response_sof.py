@@ -70,6 +70,23 @@ def is_flux_standard(row: Dict[str, str]) -> bool:
     )
 
 
+def get_science_binning(row: Dict[str, str]) -> Tuple[int, int]:
+    """Extract binning from science frame row or file."""
+    try:
+        filepath = row.get("FILE", "")
+        if not filepath:
+            return (1, 1)
+        # Try to get binning from DPR.TYPE first (for quick lookup)
+        binx_str = row.get("HIERARCH ESO DET WIN1 BINX", "1")
+        biny_str = row.get("HIERARCH ESO DET WIN1 BINY", "1")
+        if binx_str and binx_str != "1":
+            return (int(binx_str), int(biny_str))
+        # If not in row, read from FITS header
+        return get_binning(filepath)
+    except Exception:
+        return (1, 1)
+
+
 def std_exptime_key(row: Dict[str, str]) -> Optional[float]:
     """STARED mode uses DET.DIT for all arms."""
     v = row.get("DET.DIT", "").strip()
@@ -98,17 +115,43 @@ class CalibEntry:
     arm: str
     t: Optional[datetime]
     exptime: Optional[float]
+    binx: int = 1
+    biny: int = 1
+
+
+def get_procatg(row: Dict[str, str]) -> str:
+    """Get PRO.CATG from row, handling both PRO.CATG and HIERARCH ESO PRO CATG."""
+    # Try hierarchical keyword first (for processed calibrations)
+    catg = row.get("HIERARCH ESO PRO CATG", "").strip()
+    if not catg:
+        # Fall back to PRO.CATG (for raw files)
+        catg = row.get("PRO.CATG", "").strip()
+    return catg
+
+
+def get_binning(filepath: str) -> Tuple[int, int]:
+    """Extract binning from FITS header."""
+    try:
+        from astropy.io import fits
+        with fits.open(filepath) as hdul:
+            hdr = hdul[0].header
+            binx = hdr.get('HIERARCH ESO DET WIN1 BINX', 1)
+            biny = hdr.get('HIERARCH ESO DET WIN1 BINY', 1)
+            return (int(binx), int(biny))
+    except Exception:
+        return (1, 1)  # Default to 1x1 if header reading fails
 
 
 def build_calib_entries(calib_rows: List[Dict[str, str]]) -> List[CalibEntry]:
     out: List[CalibEntry] = []
     for r in calib_rows:
         f = r.get("FILE", "").strip()
-        catg = r.get("PRO.CATG", "").strip()
+        catg = get_procatg(r)
         arm = r.get("SEQ.ARM", "").strip() or "*"
         if not f or not catg:
             continue
         f_res = resolve_in_dirs(f, [Path(".")] + PROC_CALIB_DIRS)
+        binx, biny = get_binning(f_res)
         out.append(
             CalibEntry(
                 file=f_res,
@@ -116,6 +159,8 @@ def build_calib_entries(calib_rows: List[Dict[str, str]]) -> List[CalibEntry]:
                 arm=arm,
                 t=ts_from_filename(f_res),
                 exptime=std_exptime_key(r),
+                binx=binx,
+                biny=biny,
             )
         )
     return out
@@ -129,8 +174,12 @@ def choose_best_calib(
     std_exptime: Optional[float],
     require_exptime_match: bool = False,
     exptime_tol: float = 1e-2,
+    binx: int = 1,
+    biny: int = 1,
 ) -> Optional[CalibEntry]:
     cands = [e for e in entries if e.pro_catg == pro_catg and (e.arm == arm or e.arm == "*")]
+    # Filter by binning match
+    cands = [e for e in cands if e.binx == binx and e.biny == biny]
     if require_exptime_match and std_exptime is not None:
         c2 = []
         for e in cands:
@@ -176,6 +225,7 @@ REQ_PROCESSED_NOD = {
     "UVB": ["XSH_MOD_CFG_OPT_2D_UVB", "DISP_TAB_UVB", "MASTER_FLAT_SLIT_UVB", "ORDER_TAB_EDGES_SLIT_UVB", "MASTER_BIAS_UVB"],
     "VIS": ["XSH_MOD_CFG_OPT_2D_VIS", "DISP_TAB_VIS", "MASTER_FLAT_SLIT_VIS", "ORDER_TAB_EDGES_SLIT_VIS", "MASTER_BIAS_VIS"],
     "NIR": ["XSH_MOD_CFG_OPT_2D_NIR", "DISP_TAB_NIR", "MASTER_FLAT_SLIT_NIR", "ORDER_TAB_EDGES_SLIT_NIR", "MASTER_DARK_NIR"],
+    # Note: NIR arm doesn't use MASTER_BIAS, uses MASTER_DARK instead
 }
 
 
@@ -214,11 +264,9 @@ def main():
 
     args.outdir.mkdir(parents=True, exist_ok=True)
 
-    def to_rel(p: Path) -> str:
-        try:
-            return str(p.relative_to(Path.cwd()))
-        except ValueError:
-            return str(p)
+    def to_abs(p: Path) -> str:
+        """Convert path to absolute path for SOF files."""
+        return str(p.resolve())
 
     print(f"Found {len(flux_std)} flux standard frames in {len(groups)} groups")
 
@@ -228,6 +276,7 @@ def main():
         times = [t for t in times if t is not None]
         std_time = times[len(times)//2] if times else datetime.fromisoformat(night + "T00:00:00.000")
         std_exp = std_exptime_key(rr[0])
+        std_binx, std_biny = get_science_binning(rr[0])
 
         # Detect observation mode (STARED or NODDING)
         obs_mode = "STARED" if "STARED" in rr[0].get("DPR.TECH", "") else "NODDING"
@@ -253,11 +302,12 @@ def main():
         # Pipeline uses NOD not NODDING for the tag
         obs_tag = f"OBJECT_SLIT_{mode_tag.upper()}_{arm}"
         for r in rr:
-            lines.append(f"{r['FILE']}\t{obs_tag}")
+            raw_path = Path(r['FILE']).resolve()
+            lines.append(f"{raw_path}\t{obs_tag}")
 
         # 2) static tables (this arm only)
         for tag, fname in STATIC_TABLES[arm].items():
-            fpath = STATIC_CALIB_DIR / fname
+            fpath = (STATIC_CALIB_DIR / fname).resolve()
             if not fpath.exists():
                 missing.append(f"{tag} (static: {fpath.name})")
             else:
@@ -273,12 +323,16 @@ def main():
                 std_time=std_time,
                 std_exptime=std_exp,
                 require_exptime_match=enforce_exptime,
+                binx=std_binx,
+                biny=std_biny,
             )
             if e is None:
                 if required:
                     missing.append(f"{tag} ({arm})")
                 return
-            lines.append(f"{e.file}\t{tag}")
+            # Convert calibration file path to absolute
+            calib_path = Path(e.file).resolve()
+            lines.append(f"{calib_path}\t{tag}")
 
         # Use appropriate calibration list based on mode
         required_calibs = REQ_PROCESSED_NOD if obs_mode == "NODDING" else REQ_PROCESSED_NOD
@@ -293,7 +347,7 @@ def main():
                 print(f"    - {m}")
 
         # Create bash script to run the recipe
-        sof_rel = to_rel(out_path)
+        sof_abs = to_abs(out_path)
 
         script_name = f"run_{mode_tag}_{tgt_safe}_{night}_{arm}.sh"
         script_path = Path.cwd() / script_name
@@ -303,7 +357,7 @@ def main():
             f"mkdir -p red/response/{{UVB,VIS,NIR}} logs/response/{{UVB,VIS,NIR}}\n\n"
             f"# {'Create response curve' if obs_mode == 'NODDING' else 'Reduce flux standard'} with {recipe}\n"
             f"esorex --output-dir=red/response/{arm} --log-dir=logs/response/{arm} \\\n"
-            f"  {recipe} {sof_rel}\n"
+            f"  {recipe} {sof_abs}\n"
         )
         script_path.chmod(0o755)
         print(f"  Created: {script_name}")

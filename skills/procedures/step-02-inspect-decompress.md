@@ -24,10 +24,14 @@ ls *.Z *.gz 2>/dev/null | head -5
 
 ## Why This Step Matters
 
+**⚠️ CRITICAL:** ESO archive downloads raw FITS files in Unix-compressed `.Z` format by default. The scripts cannot read compressed files.
+
 ESO raw data is often distributed as `.Z` (Unix compress) or `.gz` files. Before organizing files into the directory structure, you should:
-1. Decompress all files
+1. **Decompress all files** (REQUIRED - scripts will fail on .Z files)
 2. Verify file integrity
 3. Take inventory of what you downloaded
+
+**Common Issue:** If you see errors like "No SLIT+NODDING OBJECT frames found" or "Could not open input file," check that you've decompressed all .Z files first.
 
 ---
 
