@@ -1,6 +1,6 @@
 # Step 2: Inspect and Decompress Downloaded Files
 
-**Purpose:** Verify downloaded data and decompress any compressed files before organizing.
+**Purpose:** Verify downloaded data and decompress ALL compressed files before organizing.
 
 ---
 
@@ -22,94 +22,207 @@ ls *.Z *.gz 2>/dev/null | head -5
 
 ---
 
-## Why This Step Matters
+## ⚠️ CRITICAL: Decompress ALL Files
 
-**⚠️ CRITICAL:** ESO archive downloads raw FITS files in Unix-compressed `.Z` format by default. The scripts cannot read compressed files.
+**⚠️ CRITICAL:** You MUST decompress ALL files before proceeding. Do NOT skip this step!
 
-ESO raw data is often distributed as `.Z` (Unix compress) or `.gz` files. Before organizing files into the directory structure, you should:
-1. **Decompress all files** (REQUIRED - scripts will fail on .Z files)
-2. Verify file integrity
-3. Take inventory of what you downloaded
+**Why this matters:**
+- ESO archive downloads raw FITS files in Unix-compressed `.Z` format by default
+- The scripts **cannot read compressed files** - they will fail silently or with cryptic errors
+- **Missing even a single compressed file will cause incomplete data processing**
+- You will lose science data or calibration frames if any files remain compressed
 
-**Common Issue:** If you see errors like "No SLIT+NODDING OBJECT frames found" or "Could not open input file," check that you've decompressed all .Z files first.
-
----
-
-## Decompress Files
-
-**Check for compressed files:**
-```bash
-ls *.Z *.gz 2>/dev/null
-```
-
-**Decompress .Z files (common for ESO data):**
-```bash
-for f in *.Z; do uncompress "$f"; done
-```
-
-**Decompress .gz files if present:**
-```bash
-for f in *.gz; do gunzip "$f"; done
-```
-
-**Verify all files are now FITS:**
-```bash
-file *.fits | head
-```
+**Common symptoms of incomplete decompression:**
+- "No SLIT+NODDING OBJECT frames found" errors
+- "Could not open input file" errors
+- Missing calibration frames in SOF files
+- Incomplete wavelength coverage in final spectra
 
 ---
+
+## Decompress ALL Files
+
+**Step 1: Count your files before decompression:**
+```bash
+# Count compressed files
+echo "Compressed files:"
+ls -1 *.Z 2>/dev/null | wc -l
+ls -1 *.gz 2>/dev/null | wc -l
+
+# Count uncompressed FITS files
+echo "Uncompressed FITS files:"
+ls -1 *.fits 2>/dev/null | wc -l
+
+# Total expected
+echo "Total files expected:"
+ls -1 2>/dev/null | wc -l
+```
+
+**Step 2: Decompress .Z files (most common for ESO data):**
+```bash
+# Decompress all .Z files
+for f in *.Z; do
+    echo "Decompressing: $f"
+    uncompress "$f"
+done
+
+# Verify no .Z files remain
+ls *.Z 2>/dev/null
+# Expected: No output (all .Z files decompressed)
+```
+
+**Step 3: Decompress .gz files if present:**
+```bash
+# Decompress all .gz files
+for f in *.gz; do
+    echo "Decompressing: $f"
+    gunzip "$f"
+done
+
+# Verify no .gz files remain
+ls *.gz 2>/dev/null
+# Expected: No output (all .gz files decompressed)
+```
+
+**Step 4: Verify all files are now FITS:**
+```bash
+# Count FITS files
+FITS_COUNT=$(ls -1 *.fits 2>/dev/null | wc -l | tr -d ' ')
+echo "FITS files: $FITS_COUNT"
+
+# Verify files are valid FITS format
+file *.fits | grep -v "FITS image data" | head -5
+# Expected: No output (all files are FITS)
+```
+
+**Step 5: Verify file count matches expected:**
+```bash
+# You should have the same number of .fits files as you had .Z + .gz + .fits before
+# If counts don't match, some files may have failed to decompress
+```
 
 ## Quick Inventory
 
-Before proceeding, it's helpful to understand what frames you have:
+**⚠️ IMPORTANT:** Take a complete inventory of ALL files to ensure nothing is missing.
 
 ```bash
+# Count total files
+echo "Total FITS files: $(ls -1 *.fits 2>/dev/null | wc -l | tr -d ' ')"
+
 # Count files by type using FITS headers
+echo ""
+echo "Files by DPR.TYPE and ARM:"
 for f in *.fits; do
-  echo "$(basename $f)  $(fitsheader -k 'ESO DPR TYPE' -k 'ESO SEQ ARM' -k 'ESO OBS TARG NAME' $f 2>/dev/null | tail -3 | awk '{print $NF}')"
-done | column -t
+  DPR_TYPE=$(fitsheader -k 'ESO DPR TYPE' "$f" 2>/dev/null | tail -1 | awk '{print $NF}')
+  SEQ_ARM=$(fitsheader -k 'ESO SEQ ARM' "$f" 2>/dev/null | tail -1 | awk '{print $NF}')
+  echo "  $f: $DPR_TYPE ($SEQ_ARM)"
+done | sort | uniq -c
+
+# Count by arm
+echo ""
+echo "Files by arm:"
+for arm in UVB VIS NIR; do
+  COUNT=$(fitsheader -k 'ESO SEQ ARM' *.fits 2>/dev/null | grep -c "$arm$" || echo 0)
+  echo "  $arm: $COUNT files"
+done
 ```
 
-This helps you:
-- Verify you have all required frame types
-- Identify missing calibration frames
-- Understand your data before organizing
+**This helps you:**
+- ✅ Verify you have ALL required frame types
+- ✅ Identify missing calibration frames BEFORE processing
+- ✅ Understand your data coverage before organizing
+- ✅ Catch any missing files early (before they cause problems downstream)
 
----
+**⚠️ WARNING:** If any frame type is missing or file count seems low, return to ESO archive to download missing data. DO NOT proceed with incomplete data!
 
 ## Required Frame Types
 
-Check that you have:
-- **BIAS** - Bias frames (for all arms)
-- **FLAT, LAMP** - Flat field frames (for all arms)
-- **WAVE, ORDER** - Wavelength calibration frames (for all arms)
-- **DARK** - Dark frames (NIR arm only, optional for NODDING mode)
-- **STD,FLUX** - Flux standard star frames
-- **OBJECT** - Science target frames
+**⚠️ CRITICAL:** Verify you have ALL required frame types before proceeding.
 
-**Missing calibrations?** Return to the ESO archive to download additional files.
+**Essential for science reduction:**
+- ✅ **BIAS** - Bias frames (for all arms: UVB, VIS)
+- ✅ **FLAT, LAMP** - Flat field frames (for all arms: UVB, VIS, NIR)
+- ✅ **WAVE, ORDER** - Wavelength calibration frames (for all arms: UVB, VIS, NIR)
+- ✅ **DARK** - Dark frames (NIR arm only - NIR uses DARK instead of BIAS)
+- ✅ **STD,FLUX** - Flux standard star frames (required for flux calibration)
+- ✅ **OBJECT** - Science target frames (your primary data)
+
+**⚠️ What happens if frames are missing:**
+- **Missing BIAS/FLAT/WAVE:** Calibration SOF files will be incomplete, pipeline will fail
+- **Missing STD,FLUX:** No response curve → no flux calibration → science data in arbitrary units
+- **Missing OBJECT:** No science data to reduce!
+- **Missing DARK (NIR):** Dark current not subtracted → NIR spectra may have baseline issues
+
+**Check for missing frames:**
+```bash
+# Quick check using the inventory above
+# If any count is 0, you're missing that frame type
+```
+
+**If calibrations are missing:**
+- Return to the ESO archive (http://archive.eso.org/)
+- Download the missing calibration frames for the same night(s)
+- Re-run this step to verify completeness
+
+**⚠️ DO NOT skip this verification!** Missing frames will cause failures downstream that are difficult to diagnose.
 
 ---
 
 ## Verify Completion
 
-**Before proceeding to Step 3, confirm:**
+**⚠️ CRITICAL:** Before proceeding to Step 3, verify ALL files are decompressed:
 
 ```bash
-# All files are decompressed
-ls *.Z *.gz 2>/dev/null
-# Expected: No output (all files decompressed)
+# Check for ANY remaining compressed files
+echo "Checking for compressed files..."
+COMPRESSED_Z=$(ls -1 *.Z 2>/dev/null | wc -l | tr -d ' ')
+COMPRESSED_GZ=$(ls -1 *.gz 2>/dev/null | wc -l | tr -d ' ')
+TOTAL_COMPRESSED=$((COMPRESSED_Z + COMPRESSED_GZ))
 
-# FITS files are present
-ls *.fits | wc -l
-# Expected: Count > 0
+if [ "$TOTAL_COMPRESSED" -gt 0 ]; then
+    echo "❌ ERROR: $TOTAL_COMPRESSED compressed file(s) still present!"
+    echo "   .Z files: $COMPRESSED_Z"
+    echo "   .gz files: $COMPRESSED_GZ"
+    echo ""
+    echo "You MUST decompress ALL files before proceeding!"
+    exit 1
+else
+    echo "✅ No compressed files found"
+fi
 
-# Sample FITS file is valid
-file *.fits | head -1
-# Expected: "FITS image data" or similar
+# Verify FITS files are present
+FITS_COUNT=$(ls -1 *.fits 2>/dev/null | wc -l | tr -d ' ')
+if [ "$FITS_COUNT" -eq 0 ]; then
+    echo "❌ ERROR: No FITS files found!"
+    exit 1
+fi
+echo "✅ Found $FITS_COUNT FITS files"
+
+# Verify sample FITS file is valid
+SAMPLE_FILE=$(ls *.fits | head -1)
+FILE_TYPE=$(file "$SAMPLE_FILE" | head -1)
+if echo "$FILE_TYPE" | grep -q "FITS"; then
+    echo "✅ Files are valid FITS format"
+else
+    echo "❌ ERROR: Files are not valid FITS format!"
+    echo "   Sample: $FILE_TYPE"
+    exit 1
+fi
+
+echo ""
+echo "✅ All checks passed - ready for Step 3"
 ```
 
-**✅ Ready for Step 3 when:** All files are decompressed and FITS files are valid.
+**✅ Ready for Step 3 when:**
+- No .Z or .gz files remain
+- All files are .fits format
+- Files are valid FITS (not corrupted)
+- File count matches expected total
+
+**⚠️ DO NOT proceed if:**
+- Any compressed files remain
+- File count is lower than expected
+- Any files show corruption errors
 
 ---
 
