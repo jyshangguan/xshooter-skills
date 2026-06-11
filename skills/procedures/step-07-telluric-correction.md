@@ -191,7 +191,7 @@ sed -i '' 's/\- \[ \] Step 7/\- [x] Step 7/' todo.md
 sed -i '' 's/Step 7 ← **CURRENT**/Step 8 ← **CURRENT**/' todo.md
 sed -i '' 's/Step 7 - Telluric Correction/Step 8 - Visualize Spectra/' todo.md
 sed -i '' 's/Next: Step 7/Next: Step 8/' todo.md
-sed -i '' 's/Completed: 7\/9/Completed: 8\/9/' todo.md
+sed -i '' 's/Completed: 7\/8/Completed: 8\/8/' todo.md
 
 # Verify the update
 grep "← \*\*CURRENT\*\*" todo.md

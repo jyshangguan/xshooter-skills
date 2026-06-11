@@ -185,7 +185,7 @@ ls -lh spectra_*.png
 # Mark Step 8 as complete
 sed -i '' 's/\- \[ \] Step 8/\- [x] Step 8/' todo.md
 sed -i '' 's/Step 8 ← **CURRENT**/Step 8 ← **COMPLETED**/' todo.md
-sed -i '' 's/Completed: 8\/9/Completed: 9\/9 ✅/' todo.md
+sed -i '' 's/Completed: 8\/8/Completed: 8\/8 ✅/' todo.md
 sed -i '' 's/Status: In Progress/Status: COMPLETED ✅/' todo.md
 sed -i '' 's/$(date)/$(date)/' todo.md
 
