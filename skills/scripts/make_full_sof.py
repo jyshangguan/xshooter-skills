@@ -15,7 +15,8 @@ STATIC_CALIB_DIR = Path(os.getenv("XSHOOTER_STATIC_CALIB_DIR",
     "/opt/local/var/macports/software/esopipe-xshoo-datastatic/esopipe-xshoo-datastatic-3.8.3_2.darwin_24.noarch/opt/local/share/esopipes/datastatic/xshoo-3.8.3"))
 
 # where your processed calibration products are (after renaming/copying)
-PROC_CALIB_DIRS = [Path("calib"), Path("proc_calib"), Path("red/response")]
+# response curves are in red/response/ and used directly from there
+PROC_CALIB_DIRS = [Path("red/response")]
 
 ARMS = ("UVB", "VIS", "NIR")
 _TS_RE = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+)")
@@ -309,9 +310,9 @@ def main():
                 biny=sci_biny,
             )
 
-            # If not found in calib_entries, check proc_calib for RESPONSE files
+            # If not found in calib_entries, check red/response for RESPONSE files
             if e is None and tag.startswith("RESPONSE_MERGE1D"):
-                response_file = Path(f"proc_calib/{tag}.fits").resolve()
+                response_file = (Path("red/response") / f"{tag}.fits").resolve()
                 if response_file.exists():
                     lines.append(f"{response_file}\t{tag}")
                     return

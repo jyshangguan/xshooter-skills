@@ -134,25 +134,21 @@ file *.fits | grep -v "FITS image data" | head -5
 **⚠️ IMPORTANT:** Take a complete inventory of ALL files to ensure nothing is missing.
 
 ```bash
+# Inspect all FITS files to see target, type, arm, and exposure info
+dfits *.fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1
+
 # Count total files
 echo "Total FITS files: $(ls -1 *.fits 2>/dev/null | wc -l | tr -d ' ')"
 
-# Count files by type using FITS headers
+# Count by DPR.TYPE
 echo ""
-echo "Files by DPR.TYPE and ARM:"
-for f in *.fits; do
-  DPR_TYPE=$(fitsheader -k 'ESO DPR TYPE' "$f" 2>/dev/null | tail -1 | awk '{print $NF}')
-  SEQ_ARM=$(fitsheader -k 'ESO SEQ ARM' "$f" 2>/dev/null | tail -1 | awk '{print $NF}')
-  echo "  $f: $DPR_TYPE ($SEQ_ARM)"
-done | sort | uniq -c
+echo "Files by DPR.TYPE:"
+dfits *.fits | fitsort dpr.type | awk 'NR>1 {print $4}' | sort | uniq -c
 
 # Count by arm
 echo ""
 echo "Files by arm:"
-for arm in UVB VIS NIR; do
-  COUNT=$(fitsheader -k 'ESO SEQ ARM' *.fits 2>/dev/null | grep -c "$arm$" || echo 0)
-  echo "  $arm: $COUNT files"
-done
+dfits *.fits | fitsort seq.arm | awk 'NR>1 {print $5}' | sort | uniq -c
 ```
 
 **This helps you:**
@@ -183,8 +179,10 @@ done
 
 **Check for missing frames:**
 ```bash
-# Quick check using the inventory above
-# If any count is 0, you're missing that frame type
+# Quick check for required frame types
+echo "Checking for required frame types..."
+dfits *.fits | fitsort dpr.type | awk 'NR>1 {print $4}' | sort -u
+# Expected output should include: STD,FLUX, OBJECT, BIAS, FLAT,LAMP, WAVE,ORDER
 ```
 
 **If calibrations are missing:**

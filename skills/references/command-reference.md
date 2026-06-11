@@ -4,56 +4,28 @@
 
 ---
 
-## make_raw_filelist.py
+## Generating File Lists (Recommended: dfits + fitsort)
 
-Generate raw_filelist.txt from FITS files in raw/ directories.
-
+**Generate raw_filelist.txt:**
 ```bash
-python scripts/make_raw_filelist.py [raw_directory] [OPTIONS]
+dfits raw/XSHOO*fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1 > raw_filelist.txt
 ```
 
-**Options:**
-- `raw_directory` - Raw data directory (default: `raw/`)
-- `--output`, `-o PATH` - Output file list (default: `raw_filelist.txt`)
-
-**Examples:**
+**Generate calib_filelist.txt:**
 ```bash
-# Basic usage
+dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 > calib_filelist.txt
+```
+
+**Alternative: Python scripts (for compatibility):**
+```bash
+# Generate raw_filelist.txt (alternative method)
 python scripts/make_raw_filelist.py raw/
 
-# Custom output
-python scripts/make_raw_filelist.py raw/ -o my_raw_list.txt
-
-# Different directory
-python scripts/make_raw_filelist.py /path/to/data/
+# Generate calib_filelist.txt (alternative method, simplified)
+python scripts/make_calib_filelist.py -r raw/
 ```
 
----
-
-## make_calib_filelist.py
-
-Generate calib_filelist.txt from calibration FITS files.
-
-```bash
-python scripts/make_calib_filelist.py [OPTIONS]
-```
-
-**Options:**
-- `--raw-dir`, `-r PATH` - Raw data directory (default: `raw/`)
-- `--proc-calib`, `-p PATH` - Processed calibration directory (default: `proc_calib/`)
-- `--output`, `-o PATH` - Output file list (default: `calib_filelist.txt`)
-
-**Examples:**
-```bash
-# Basic usage
-python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
-
-# Multiple calibration directories
-python scripts/make_calib_filelist.py -r raw/ -p proc_calib/ -p calib/
-
-# Custom output
-python scripts/make_calib_filelist.py -r raw/ -o my_calib_list.txt
-```
+**Note:** The dfits/fitsort method is recommended as it's simpler and more direct. The Python scripts are maintained for backward compatibility.
 
 ---
 

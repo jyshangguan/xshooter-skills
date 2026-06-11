@@ -56,12 +56,12 @@ EOF
 
 ```bash
 # Working directory structure exists
-ls -d raw/*/ calibrations/ 2>/dev/null
+ls -d raw unrelated red sof 2>/dev/null
 # Expected: Directories exist
 
-# FITS files are organized by arm
-find raw/ -name "*.fits" | head -5
-# Expected: List of FITS files in raw subdirectories
+# FITS files are in raw/
+ls raw/*.fits | head -5
+# Expected: List of FITS files in raw/
 
 # Create raw_filelist.txt if not exists
 test -f raw_filelist.txt || echo "Need to create raw_filelist.txt"
@@ -69,31 +69,27 @@ test -f raw_filelist.txt || echo "Need to create raw_filelist.txt"
 
 **If directories don't exist:** Return to [Step 3: Organize Files](step-03-organize-files.md)
 
-**If file lists don't exist:** Generate them using the scripts below
+**If file lists don't exist:** Generate them using the commands below
 
 ---
 
 ## Generate File Lists
 
-Generate both file lists from your FITS files:
+Generate both file lists from your FITS files using `dfits` and `fitsort`:
 
 ```bash
 # Generate raw_filelist.txt (science frames: flux standards, science targets)
-python scripts/make_raw_filelist.py raw/
+dfits raw/XSHOO*fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1 > raw_filelist.txt
 
 # Generate calib_filelist.txt (calibration frames: BIAS, FLAT, WAVE, DARK)
-python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
-
-# Optional: Scan for additional processed calibrations in other directories
-python scripts/make_calib_filelist.py -r raw/ -p proc_calib/ -p calib/
+dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 > calib_filelist.txt
 ```
 
-**What these scripts do:**
-- Scan raw/ directories for FITS files (supports both flat and arm-subdirectory structures)
-- Read FITS headers using ESO keyword format
-- Categorize frames by type (SCIENCE, FLUX_STD, BIAS, FLAT, etc.)
-- Report missing or incomplete frame types
-- Generate tab-separated file lists
+**What these commands do:**
+- `dfits` extracts FITS header information from files matching the pattern
+- `fitsort` formats the output as tab-separated text with specified keywords
+- Keywords are specified in short form (e.g., `dpr.type` → `ESO DPR TYPE`)
+- Output includes: filename, target, type, technique, arm, exposure times
 
 ---
 
@@ -125,7 +121,7 @@ FILE	OBS.TARG.NAME	PRO.CATG	DPR.TYPE	DPR.TECH	SEQ.ARM	DET.DIT	DET.WIN1.DIT1
 ```
 FILE	OBS.TARG.NAME	PRO.CATG	DPR.TYPE	DPR.TECH	SEQ.ARM	DET.DIT	DET.WIN1.DIT1
 raw/XSHOO.2019-06-26T00:27:31.698.fits	EG274 V11.03		STD,FLUX	ECHELLE,SLIT,NODDING	UVB	120.0
-proc_calib/M.XSHOOTER.2019-06-26T11:06:21.776.fits	MASTER_BIAS_UVB	BIAS	IMAGE	UVB
+raw/M.XSHOOTER.2019-06-26T11:06:21.776.fits	MASTER_BIAS_UVB	BIAS	IMAGE	UVB
 ```
 
 See [file-formats.md](../references/file-formats.md) for detailed column descriptions.
@@ -154,7 +150,8 @@ See [dpr-type-values.md](../references/dpr-type-values.md) for complete referenc
 - Verify you have frames with DPR.TYPE = "STD,FLUX"
 
 **Missing calibration frames**
-- Return to ESO archive to download missing calibrations
+- Check if calibration files exist: `ls raw/M.XSH*.fits`
+- If missing, return to ESO archive to download missing calibrations
 - Each night requires associated BIAS, FLAT, and WAVE calibrations
 
 ---

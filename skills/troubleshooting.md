@@ -53,16 +53,14 @@ Verify frame tags follow pattern: `Arm_DPR.TYPE_ProdCatg`
 **Solution:**
 ```bash
 # Check if response files exist
-ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
-
-# The scripts automatically find these files
-# If using manual workflow, copy to proc_calib/:
-cp red/response/*/FLUX_SLIT_MERGE1D_*.fits proc_calib/
+ls red/response/*/RESPONSE_MERGE1D_SLIT_*.fits
 ```
 
 **Verify Step 6A completed:**
 - Response files should exist in `red/response/<ARM>/`
-- File names: `FLUX_SLIT_MERGE1D_<ARM>.fits`
+- File names: `RESPONSE_MERGE1D_SLIT_<ARM>.fits`
+
+The xsh_scired_slit_nod recipe automatically finds and applies these response files during science reduction.
 
 ---
 

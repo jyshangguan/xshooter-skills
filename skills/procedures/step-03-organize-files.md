@@ -1,6 +1,6 @@
 # Step 3: Organize Your Downloaded Files
 
-**Purpose:** Create the working directory structure and organize files by arm and type.
+**Purpose:** Create the working directory structure and organize downloaded files into `raw/` and `unrelated/`.
 
 ---
 
@@ -31,15 +31,14 @@ ls *.fits | head -5
 # xshoo_<target>_<date>
 # Example: xshoo_Fairall49_2019-06-25
 
-# Create standard reduction subdirectories
-mkdir -p raw/UVB raw/VIS raw/NIR
-mkdir -p calibrations proc_calib
-mkdir -p sof/byarm sof/response
+# Create simplified reduction subdirectories
+mkdir -p raw unrelated red sof
+mkdir -p sof/response sof/byarm
 mkdir -p red/response/{UVB,VIS,NIR}
 mkdir -p red/science/{UVB,VIS,NIR}
+mkdir -p red/telluric_molecfit/{UVB,VIS,NIR}
 mkdir -p logs/response/{UVB,VIS,NIR}
 mkdir -p logs/science/{UVB,VIS,NIR}
-mkdir -p red/telluric_molecfit/{UVB,VIS,NIR}
 
 # Create directory for ESO pipeline products (we don't use these)
 mkdir -p phase3_data
@@ -172,6 +171,21 @@ fi
 
 ## Organize Files
 
+Move downloaded files into `raw/` and `unrelated/`:
+
+```bash
+# Move raw FITS data files to raw/
+mv XSHOO*.fits M.XSH*.fits raw/
+
+# Move auxiliary files to unrelated/
+mv *.txt *.xml downloadScript*.sh unrelated/ 2>/dev/null || true
+```
+
+**What goes where:**
+- **raw/** — All FITS files to be reduced (`XSHOO*.fits` science frames, `M.XSH*.fits` calibration frames)
+- **unrelated/** — Auxiliary files (`.txt`, `.xml`, download scripts, etc.)
+- **phase3_data/** — ESO pipeline products (`ADP.*`) if present
+
 ## Tips
 
 - **⚠️ Work from RAW data only:** The X-Shooter skills reduce data from raw XSHOO files, not ESO pipeline products
@@ -194,21 +208,24 @@ See [directory-structure.md](../references/directory-structure.md) for the compl
 
 ```bash
 # Directory structure exists
-ls -ld raw raw/UVB raw/VIS raw/NIR calibrations proc_calib sof phase3_data
+ls -ld raw unrelated red sof phase3_data
 # Expected: All directories listed
+
+# Raw FITS files are in raw/
+ls raw/*.fits | head -3
+# Expected: FITS files in raw/
+
+# No FITS files in working directory (all moved to raw/)
+ls *.fits 2>/dev/null
+# Expected: No output (all FITS files moved)
+
+# Auxiliary files moved to unrelated/
+ls unrelated/ | head -3
+# Expected: .txt, .xml, or script files
 
 # No ADP files in working directory (they should be in phase3_data)
 ls ADP.* 2>/dev/null
 # Expected: No output (ADP files moved to phase3_data)
-
-# ADP files are in phase3_data
-ls phase3_data/ADP.* 2>/dev/null | head -3
-# Expected: ADP files listed here (if any were present)
-
-# Files are organized by arm (if using arm subdirectories)
-# OR verify raw FITS files exist in current directory
-ls XSHOO.* 2>/dev/null | head -3 || ls raw/UVB/*.fits | head -3
-# Expected: Raw XSHOO files present
 
 # You're in the working directory
 pwd
@@ -216,9 +233,10 @@ pwd
 ```
 
 **✅ Ready for Step 4 when:**
-- Directory structure exists
+- Directory structure exists (`raw`, `unrelated`, `red`, `sof`)
+- All FITS files are in `raw/`
+- Auxiliary files are in `unrelated/`
 - No ADP files in working directory (moved to phase3_data if present)
-- Raw XSHOO files are ready for processing
 - todo.md and problem_note.md created
 
 ---

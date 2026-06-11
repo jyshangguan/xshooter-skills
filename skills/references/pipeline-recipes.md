@@ -23,6 +23,7 @@ The X-Shooter pipeline uses different recipes for different reduction steps.
 - `FLUX_SLIT_MERGE1D_<ARM>.fits` - 1D flux-calibrated standard spectrum
 - `FLUX_SLIT_MERGE2D_<ARM>.fits` - 2D flux-calibrated spectrum
 - `FLUX_SLIT_ORDER1D_<ARM>.fits` - Per-order 1D spectra
+- `RESPONSE_MERGE1D_SLIT_<ARM>.fits` - Instrument response curve (used for science calibration)
 
 **What it does:**
 1. Applies bias, flat, and wavelength calibration

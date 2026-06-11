@@ -91,11 +91,11 @@ flowchart LR
 
 **Generate file lists:**
 ```bash
-# Generate raw_filelist.txt (science frames)
-python scripts/make_raw_filelist.py raw/
+# Science frames (flux standards + science targets)
+dfits raw/XSHOO*fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1 > raw_filelist.txt
 
-# Generate calib_filelist.txt (calibration frames)
-python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
+# Calibration frames
+dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 > calib_filelist.txt
 
 # Optional: Diagnose existing file lists
 python scripts/inspect_frames.py raw_filelist.txt

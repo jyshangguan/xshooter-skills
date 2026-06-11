@@ -90,7 +90,7 @@ These are automatically located by the scripts based on header information.
 You should have already generated `calib_filelist.txt` in Step 4:
 
 ```bash
-python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
+dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 > calib_filelist.txt
 ```
 
 **What it contains:**
@@ -98,7 +98,6 @@ python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
 - FLAT/LAMP frames
 - WAVE/ORDER frames
 - DARK frames (optional, NIR only)
-- Processed calibrations from proc_calib/ (if available)
 
 ---
 

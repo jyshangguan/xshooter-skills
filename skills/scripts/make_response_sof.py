@@ -21,7 +21,8 @@ STATIC_CALIB_DIR = Path(os.getenv("XSHOOTER_STATIC_CALIB_DIR",
     "/opt/local/var/macports/software/esopipe-xshoo-datastatic/esopipe-xshoo-datastatic-3.8.3_2.darwin_24.noarch/opt/local/share/esopipes/datastatic/xshoo-3.8.3"))
 
 # where your processed calibration products are (after renaming/copying)
-PROC_CALIB_DIRS = [Path("calib"), Path("proc_calib")]
+# response curves are created in red/response/ and used directly from there
+PROC_CALIB_DIRS = [Path("red/response")]
 
 ARMS = ("UVB", "VIS", "NIR")
 _TS_RE = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+)")
@@ -373,8 +374,9 @@ def main():
 
     print(f"\nNext steps:")
     print(f"1. Run the scripts to create response curves")
-    print(f"2. Copy RESPONSE_MERGE1D_SLIT_*.fits to proc_calib/")
-    print(f"3. Re-run make_full_sof.py to include response curves in science reduction")
+    print(f"2. Response files will be in red/response/<ARM>/")
+    print(f"3. Run make_full_sof.py to create science reduction SOF files")
+    print(f"   (response files are automatically found in red/response/)")
 
 
 if __name__ == "__main__":

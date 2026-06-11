@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate raw_filelist.txt from FITS files in raw/ directories.
+Generate raw_filelist.txt from FITS files in raw/ directory.
 
-This script scans raw/UVB, raw/VIS, raw/NIR directories for FITS files,
+This script scans raw/ directory for FITS files (science frames),
 reads their headers using ESO keyword format, and creates a tab-separated
 file list for the X-Shooter reduction workflow.
 
@@ -10,6 +10,9 @@ Usage:
     python scripts/make_raw_filelist.py [raw_directory]
 
 Defaults to scanning 'raw/' in current directory.
+
+Note: The recommended method is using dfits + fitsort:
+    dfits raw/XSHOO*fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1 > raw_filelist.txt
 """
 from __future__ import annotations
 import argparse
@@ -98,39 +101,15 @@ def scan_raw_directory(raw_dir: Path) -> List[Dict[str, str]]:
     frames = []
     warnings = []
 
-    # Check if arm subdirectories exist (new structure)
-    arms = ['UVB', 'VIS', 'NIR']
-    arm_dirs = [raw_dir / arm for arm in arms]
-    has_arm_structure = any(d.exists() for d in arm_dirs)
-
-    if has_arm_structure:
-        # New structure: raw/UVB/, raw/VIS/, raw/NIR/
-        print("Using arm subdirectories (raw/UVB, raw/VIS, raw/NIR)")
-        for arm in arms:
-            arm_dir = raw_dir / arm
-            if not arm_dir.exists():
-                warnings.append(f"Directory not found: {arm_dir}/")
-                continue
-
-            fits_files = list(arm_dir.glob('*.fits'))
-            if not fits_files:
-                warnings.append(f"No FITS files found in {arm_dir}/")
-                continue
-
-            print(f"Scanning {arm_dir}/... ({len(fits_files)} files)")
-
-            for fits_file in fits_files:
-                frames.extend(process_fits_file(fits_file, warnings))
+    # Simplified structure: all files in raw/
+    print("Scanning raw/ directory...")
+    fits_files = list(raw_dir.glob('*.fits'))
+    if not fits_files:
+        warnings.append(f"No FITS files found in {raw_dir}/")
     else:
-        # Old structure: all files in raw/
-        print("Using flat structure (all files in raw/)")
-        fits_files = list(raw_dir.glob('*.fits'))
-        if not fits_files:
-            warnings.append(f"No FITS files found in {raw_dir}/")
-        else:
-            print(f"Scanning {raw_dir}/... ({len(fits_files)} files)")
-            for fits_file in fits_files:
-                frames.extend(process_fits_file(fits_file, warnings))
+        print(f"Found {len(fits_files)} FITS files in {raw_dir}/")
+        for fits_file in fits_files:
+            frames.extend(process_fits_file(fits_file, warnings))
 
     # Print warnings
     if warnings:
@@ -276,7 +255,9 @@ def main():
 
     if not args.raw_dir.exists():
         print(f"Error: Directory not found: {args.raw_dir}")
-        print("Please organize your FITS files in raw/UVB/, raw/VIS/, raw/NIR/ subdirectories")
+        print("Please organize your FITS files in raw/ directory")
+        print("Science files: XSHOO*.fits")
+        print("Calibration files: M.XSH*.fits")
         sys.exit(1)
 
     print(f"Scanning {args.raw_dir}/ for FITS files...")

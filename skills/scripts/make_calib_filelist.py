@@ -2,14 +2,16 @@
 """
 Generate calib_filelist.txt from calibration FITS files.
 
-This script scans raw/ directories for calibration frames (BIAS, FLAT, DARK, WAVE)
-and proc_calib/ for processed calibration products, then creates a tab-separated
-file list for the X-Shooter reduction workflow.
+This script scans raw/ directory for calibration frames (BIAS, FLAT, DARK, WAVE)
+and creates a tab-separated file list for the X-Shooter reduction workflow.
 
 Usage:
-    python scripts/make_calib_filelist.py [raw_directory] [proc_calib_directory]
+    python scripts/make_calib_filelist.py [raw_directory]
 
-Defaults to scanning 'raw/' and 'proc_calib/' in current directory.
+Defaults to scanning 'raw/' in current directory.
+
+Note: The recommended method is using dfits + fitsort:
+    dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 > calib_filelist.txt
 """
 from __future__ import annotations
 import argparse
@@ -147,46 +149,6 @@ def process_calib_file(fits_file: Path) -> Optional[Dict[str, str]]:
     }
 
 
-def scan_processed_calibrations(proc_calib_dir: Path) -> List[Dict[str, str]]:
-    """Scan proc_calib directory for processed calibration products."""
-    frames = []
-
-    if not proc_calib_dir.exists():
-        return frames
-
-    fits_files = list(proc_calib_dir.glob('*.fits'))
-    if not fits_files:
-        return frames
-
-    print(f"Scanning {proc_calib_dir}/... ({len(fits_files)} files)")
-
-    for fits_file in fits_files:
-        header = read_fits_header(fits_file)
-        if not header:
-            continue
-
-        category, procatg = categorize_calib(header)
-
-        if category == 'OTHER':
-            continue
-
-        frames.append({
-            'FILE': str(fits_file),
-            'OBS.TARG.NAME': header.get('ESO OBS TARG NAME', ''),
-            'PRO.CATG': procatg,
-            'DPR.TYPE': header.get('ESO DPR TYPE', ''),
-            'DPR.TECH': header.get('ESO DPR TECH', ''),
-            'SEQ.ARM': header.get('ESO SEQ ARM', ''),
-            'DET.DIT': header.get('ESO DET DIT', ''),
-            'DET.WIN1.DIT1': header.get('ESO DET WIN1 DIT1', ''),
-            'CATEGORY': category,
-            'BINX': header.get('ESO DET WIN1 BINX', '1'),
-            'BINY': header.get('ESO DET WIN1 BINY', '1'),
-        })
-
-    return frames
-
-
 def validate_calibrations(frames: List[Dict[str, str]]) -> List[str]:
     """Validate that required calibration types are present for each arm."""
     missing = []
@@ -291,12 +253,6 @@ def main():
         help="Raw data directory (default: raw/)"
     )
     ap.add_argument(
-        "-p", "--proc-calib",
-        type=Path,
-        default=Path("proc_calib"),
-        help="Processed calibration directory (default: proc_calib/)"
-    )
-    ap.add_argument(
         "-o", "--output",
         type=Path,
         default=Path("calib_filelist.txt"),
@@ -315,15 +271,11 @@ def main():
     else:
         print(f"Warning: Raw directory not found: {args.raw_dir}")
 
-    # Scan processed calibrations
-    if args.proc_calib.exists():
-        proc_frames = scan_processed_calibrations(args.proc_calib)
-        frames.extend(proc_frames)
-
     if not frames:
         print("No calibration frames found!")
-        print("\nTip: Ensure you have calibration frames in raw/ or proc_calib/ directories")
+        print("\nTip: Ensure you have calibration frames in raw/ directory")
         print("Required: BIAS, FLAT, WAVE frames for each arm")
+        print("Calibration files should match pattern: M.XSH*.fits")
         sys.exit(1)
 
     print_summary(frames)

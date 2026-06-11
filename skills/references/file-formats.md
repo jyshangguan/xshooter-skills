@@ -21,7 +21,7 @@ FILE	OBS.TARG.NAME	PRO.CATG	DPR.TYPE	DPR.TECH	SEQ.ARM	DET.DIT	DET.WIN1.DIT1
 ```
 FILE	OBS.TARG.NAME	PRO.CATG	DPR.TYPE	DPR.TECH	SEQ.ARM	DET.DIT	DET.WIN1.DIT1
 raw/XSHOO.2019-06-26T00:27:31.698.fits	EG274 V11.03		STD,FLUX	ECHELLE,SLIT,NODDING	UVB	120.0
-proc_calib/M.XSHOOTER.2019-06-26T11:06:21.776.fits	MASTER_BIAS_UVB	BIAS	IMAGE	UVB
+raw/M.XSHOOTER.2019-06-26T11:06:21.776.fits	MASTER_BIAS_UVB	BIAS	IMAGE	UVB
 ```
 
 ---
@@ -73,17 +73,25 @@ Contains calibration frames:
 
 ## Generating File Lists
 
-Use the dedicated scripts to generate file lists:
-
+**Recommended method (dfits + fitsort):**
 ```bash
 # Generate raw file list (science frames)
-python scripts/make_raw_filelist.py raw/
+dfits raw/XSHOO*fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1 > raw_filelist.txt
 
 # Generate calibration file list
-python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
+dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 > calib_filelist.txt
 
 # Optional: Diagnose existing file lists
 python scripts/inspect_frames.py raw_filelist.txt
+```
+
+**Alternative method (Python scripts):**
+```bash
+# Generate raw file list (alternative)
+python scripts/make_raw_filelist.py raw/
+
+# Generate calibration file list (alternative)
+python scripts/make_calib_filelist.py -r raw/
 ```
 
 ---

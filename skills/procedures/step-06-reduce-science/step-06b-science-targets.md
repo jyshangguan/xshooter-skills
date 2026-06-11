@@ -31,13 +31,13 @@ grep "← \*\*CURRENT\*\*" todo.md
 
 ```bash
 # Response curves exist (required for flux calibration)
-ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
-# Expected: FLUX_SLIT_MERGE1D files for UVB, VIS, NIR
+ls red/response/*/RESPONSE_MERGE1D_SLIT_*.fits
+# Expected: RESPONSE_MERGE1D_SLIT files for UVB, VIS, NIR
 
 # Response files are valid
-test -f red/response/UVB/FLUX_SLIT_MERGE1D_UVB.fits
-test -f red/response/VIS/FLUX_SLIT_MERGE1D_VIS.fits
-test -f red/response/NIR/FLUX_SLIT_MERGE1D_NIR.fits
+test -f red/response/UVB/RESPONSE_MERGE1D_SLIT_UVB.fits
+test -f red/response/VIS/RESPONSE_MERGE1D_SLIT_VIS.fits
+test -f red/response/NIR/RESPONSE_MERGE1D_SLIT_NIR.fits
 # Expected: All files exist
 
 # Raw file list contains science target frames
@@ -107,8 +107,8 @@ The `xsh_scired_slit_nod` recipe:
 Check that flux calibration was applied:
 
 ```bash
-# Response files should exist
-ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
+# Response curves should exist (from Step 6A)
+ls red/response/*/RESPONSE_MERGE1D_SLIT_*.fits
 
 # Science files should be flux-calibrated
 ls red/science/*/SCI_SLIT_FLUX_MERGE1D_*.fits
@@ -121,7 +121,7 @@ If `SCI_SLIT_FLUX` files exist, flux calibration was successful.
 ## Troubleshooting
 
 **Flux calibration not applied**
-- Verify response files exist: `ls red/response/*/FLUX_SLIT_MERGE1D_*.fits`
+- Verify response files exist: `ls red/response/*/RESPONSE_MERGE1D_SLIT_*.fits`
 - Ensure Step 6A was completed first
 
 **"Image sizes don't match"**
