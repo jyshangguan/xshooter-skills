@@ -199,7 +199,26 @@ ls red/science/*/SCI_SLIT_MERGE1D_*.fits
 # Expected: SCI_SLIT_MERGE1D files exist (without flux calibration)
 ```
 
-**⚠️ Note on esorex manual:** The `esorex --man xsh_scired_slit_nod` documentation may show frame tag `RESPONSE_MERGE1D_SLIT_arm` as expected input. This can be misleading - the pipeline actually discovers response curves by filename pattern, not by frame tag. **Trust the skills workflow** over esorex --man for input file format.
+**⚠️ Important: Frame tag vs filename distinction:**
+
+The X-Shooter pipeline uses a specific frame tag for response curves:
+
+- **Output filename:** `FLUX_SLIT_MERGE1D_<ARM>.fits` (in `red/response/`)
+- **SOF file tag:** `RESPONSE_MERGE1D_SLIT_<ARM>` (required for pipeline to recognize response curves)
+
+**How it works:**
+- Step 5 creates response curves named `FLUX_SLIT_MERGE1D_<ARM>.fits`
+- Step 6's SOF files must tag these files as `RESPONSE_MERGE1D_SLIT_<ARM>`
+- The pipeline then applies flux calibration using the tagged response curves
+
+**Verification:**
+```bash
+# Check SOF files contain RESPONSE_MERGE1D_SLIT tags
+grep "RESPONSE_MERGE1D_SLIT" sof/byarm/scired_*.sof
+
+# Verify response files exist
+ls red/response/*/FLUX_SLIT_MERGE1D_*.fits
+```
 
 ---
 
@@ -208,12 +227,12 @@ ls red/science/*/SCI_SLIT_MERGE1D_*.fits
 **⚠️ CRITICAL:** Before proceeding to Step 6, update your todo.md:
 
 ```bash
-# Mark Step 5 as complete and update current step to 6B
+# Mark Step 5 as complete and update current step to 6
 sed -i '' 's/\- \[ \] Step 5/\- [x] Step 5/' todo.md
 sed -i '' 's/Step 5 ← **CURRENT**/Step 6 ← **CURRENT**/' todo.md
 sed -i '' 's/Step 5 - Flux Standard Reduction/Step 6 - Science Target Reduction/' todo.md
 sed -i '' 's/Next: Step 5/Next: Step 6/' todo.md
-sed -i '' 's/Completed: 5\/9/Completed: 6\/9/' todo.md
+sed -i '' 's/Completed: 5\/8/Completed: 6\/8/' todo.md
 
 # Verify the update
 grep "← \*\*CURRENT\*\*" todo.md

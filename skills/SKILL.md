@@ -86,21 +86,25 @@ python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
 
 When you run `esorex --man xsh_scired_slit_nod` (or other X-Shooter recipes), the manual may show frame tags and file formats that don't match the actual file naming conventions used by this workflow.
 
-**Common discrepancies:**
-- Manual shows: `RESPONSE_MERGE1D_SLIT_arm` as expected frame tag
-- Actual behavior: Pipeline discovers files by filename pattern (`FLUX_SLIT_MERGE1D_*.fits`)
-- Manual frame tags: May not reflect actual discovery mechanisms
+**Important distinction - Filename vs SOF Tag:**
+- **Output filename:** `FLUX_SLIT_MERGE1D_<ARM>.fits` (actual file created by pipeline)
+- **SOF file tag:** `RESPONSE_MERGE1D_SLIT_<ARM>` (tag used in SOF files)
 
-**Why this happens:**
-- The esorex man pages document internal pipeline frame tags
-- The actual pipeline uses automatic file discovery by pattern matching
-- File naming conventions may differ from internal frame tag names
+**Common confusion:**
+- esorex --man shows: `RESPONSE_MERGE1D_SLIT_arm` as expected frame tag ✅ This is CORRECT!
+- Files are named: `FLUX_SLIT_MERGE1D_<ARM>.fits` ✅ This is also CORRECT!
+- The Python scripts handle the conversion automatically
+
+**Why this distinction matters:**
+- The pipeline requires specific frame tags in SOF files to recognize file types
+- make_full_sof.py automatically tags response files as `RESPONSE_MERGE1D_SLIT_<ARM>`
+- This allows the pipeline to find and apply response curves correctly
 
 **What to do:**
-- **Trust the skills workflow** over esorex --man for input file format
-- Follow the Python scripts and procedures in this skill
-- Don't manually create SOF files based on esorex --man frame tags
-- Use the provided verification steps to confirm outputs
+- **Use the Python scripts** to create SOF files (they handle tags correctly)
+- **Don't manually create SOF files** unless you understand the tag system
+- Follow the provided verification steps to confirm flux calibration worked
+- Check that SOF files contain `RESPONSE_MERGE1D_SLIT_<ARM>` tags for response files
 
 **Bottom line:** The skills documentation has been tested with real data. Follow the procedures here rather than trying to interpret esorex man pages.
 

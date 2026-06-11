@@ -223,9 +223,9 @@ REQ_PROCESSED = {
     # Note: NIR arm doesn't use MASTER_BIAS, uses MASTER_DARK instead
 }
 OPT_PROCESSED = {
-    "UVB": ["FLUX_SLIT_MERGE1D_UVB"],  # Response curve for flux calibration
-    "VIS": ["FLUX_SLIT_MERGE1D_VIS"],
-    "NIR": ["FLUX_SLIT_MERGE1D_NIR"],
+    "UVB": ["RESPONSE_MERGE1D_SLIT_UVB"],  # Response curve for flux calibration
+    "VIS": ["RESPONSE_MERGE1D_SLIT_VIS"],
+    "NIR": ["RESPONSE_MERGE1D_SLIT_NIR"],
 }
 
 
@@ -310,11 +310,14 @@ def main():
                 biny=sci_biny,
             )
 
-            # If not found in calib_entries, check red/response for FLUX_SLIT files
-            if e is None and tag.startswith("FLUX_SLIT_MERGE1D"):
-                response_file = (Path("red/response") / f"{tag}.fits").resolve()
+            # If not found in calib_entries, check red/response for response files
+            # Note: Files are named FLUX_SLIT_MERGE1D_<ARM>.fits but tagged as RESPONSE_MERGE1D_SLIT_<ARM>
+            if e is None and tag.startswith("RESPONSE_MERGE1D_SLIT"):
+                # Extract arm from tag (UVB, VIS, or NIR)
+                arm_tag = tag.split("_")[-1]  # Gets UVB, VIS, or NIR from RESPONSE_MERGE1D_SLIT_XXX
+                response_file = (Path("red/response") / f"FLUX_SLIT_MERGE1D_{arm_tag}.fits").resolve()
                 if response_file.exists():
-                    lines.append(f"{response_file}\t{tag}")
+                    lines.append(f"{response_file}\t{tag}")  # Use RESPONSE_MERGE1D_SLIT tag
                     return
 
             if e is None:

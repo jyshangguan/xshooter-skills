@@ -121,6 +121,14 @@ The `xsh_scired_slit_nod` recipe:
 
 **Automatic flux calibration:** The scripts automatically find and apply the response curves created in Step 5.
 
+**How flux calibration works:**
+- Response files: `red/response/FLUX_SLIT_MERGE1D_<ARM>.fits` (created in Step 5)
+- SOF file tag: `RESPONSE_MERGE1D_SLIT_<ARM>` (used in generated SOF files)
+- The pipeline reads the SOF file, finds the response file by tag, and applies flux calibration
+- Output: `red/science/<ARM>/SCI_SLIT_FLUX_MERGE1D_<ARM>.fits` (flux-calibrated spectrum)
+
+**Note:** The make_full_sof.py script automatically handles the tag conversion - it finds the FLUX_SLIT_MERGE1D files and tags them as RESPONSE_MERGE1D_SLIT in the SOF.
+
 ---
 
 ## Verifying Flux Calibration
