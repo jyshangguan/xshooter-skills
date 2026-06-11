@@ -14,7 +14,17 @@ claude plugins marketplace add jyshangguan/xshooter-skills
 claude plugins install xshooter@xshooter-skills
 ```
 
-That's it! The skill will be available in all your Claude Code sessions. It auto-updates when you run `claude plugins update xshooter`.
+That's it! The skill will be available in all your Claude Code sessions.
+
+### Updating the Plugin
+
+```bash
+# Update the xshooter skill to the latest version
+claude plugins update xshooter@xshooter-skills
+
+# Or update all installed plugins
+claude plugins update-all
+```
 
 ### Direct Clone (Alternative)
 
@@ -23,6 +33,13 @@ git clone https://github.com/jyshangguan/xshooter-skills.git
 cd xshooter-skills
 
 # Load for current session
+claude --plugin-dir .
+```
+
+**Updating direct clone installation:**
+```bash
+cd xshooter-skills
+git pull
 claude --plugin-dir .
 ```
 
