@@ -35,6 +35,51 @@ This skill guides you through the complete X-Shooter data reduction workflow in 
 
 ---
 
+## ⚠️ CRITICAL: Always Use Python Scripts
+
+**⚠️ DO NOT write SOF files or run reductions manually!**
+
+This skill provides Python scripts that automatically:
+- **Create SOF files** with correct format and ordering
+- **Generate reduction scripts** for each arm and observation mode
+- **Handle directory creation** and file organization
+- **Validate inputs** before pipeline execution
+
+**Why you MUST use the provided scripts:**
+- SOF files require specific format and frame ordering
+- Manual SOF creation leads to reduction failures
+- Scripts handle complex cases (NODDING vs STARED, different arms)
+- Automatic validation prevents common errors
+- Consistent workflow across all datasets
+
+**Correct approach:**
+```bash
+# ✅ Use Python scripts to create SOF files
+python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
+
+# ✅ Run the generated reduction scripts
+./sof/response/run_nod_<TARGET>_<DATE>_UVB.sh
+./run_scired.sh
+```
+
+**Incorrect approach:**
+```bash
+# ❌ DO NOT write SOF files manually
+# ❌ DO NOT run xsh_* recipes directly without scripts
+# ❌ DO NOT guess at frame ordering or format
+```
+
+**Available Python scripts:**
+- `scripts/make_raw_filelist.py` - Generate science frame list
+- `scripts/make_calib_filelist.py` - Generate calibration frame list
+- `scripts/inspect_frames.py` - Diagnose frame types
+- `scripts/make_response_sof.py` - Create flux standard SOF files
+- `scripts/make_full_sof.py` - Create science target SOF files
+- `scripts/plot_spectra.py` - Visualize final spectra
+
+---
+
 ## Complete Workflow Overview
 
 ```mermaid
@@ -127,13 +172,13 @@ python scripts/plot_spectra.py
 
 ## Quick Tips
 
-1. Download complete datasets (science + calibrations)
-2. Organize files by Observation Block (OB)
-3. Check frame types with `inspect_frames.py` before reducing
-4. Process flux standards BEFORE science targets
-5. NODDING mode is preferred (automatic pair subtraction)
-6. Telluric correction is optional (VIS/NIR only)
-7. Verify SOF files before running pipeline recipes
+1. **⚠️ ALWAYS use Python scripts** to create SOF files and reduction scripts
+2. Download complete datasets (science + calibrations)
+3. Organize files: FITS files to `raw/`, auxiliary files to `unrelated/`
+4. Check frame types with `inspect_frames.py` before reducing
+5. Process flux standards BEFORE science targets
+6. NODDING mode is preferred (automatic pair subtraction)
+7. Telluric correction is optional (VIS/NIR only)
 
 ---
 
