@@ -24,16 +24,22 @@ ls *.fits | head -5
 
 ## Create Directory Structure
 
-**Main directory name format:** `xshoo_<target>_<date>`
+**Standard procedure:** Create reduction subdirectories in your working directory.
 
 ```bash
-# Create main directory
-mkdir xshoo_target_2019-06-26
-cd xshoo_target_2019-06-26
+# Your working directory is typically named like:
+# xshoo_<target>_<date>
+# Example: xshoo_Fairall49_2019-06-25
 
-# Create subdirectories
-mkdir raw calibrations response science telluric
-mkdir raw/UVB raw/VIS raw/NIR
+# Create standard reduction subdirectories
+mkdir -p raw/UVB raw/VIS raw/NIR
+mkdir -p calibrations proc_calib
+mkdir -p sof/byarm sof/response
+mkdir -p red/response/{UVB,VIS,NIR}
+mkdir -p red/science/{UVB,VIS,NIR}
+mkdir -p logs/response/{UVB,VIS,NIR}
+mkdir -p logs/science/{UVB,VIS,NIR}
+mkdir -p red/telluric_molecfit/{UVB,VIS,NIR}
 
 # Create todo list for workflow tracking
 cat > todo.md << 'EOF'
@@ -68,6 +74,56 @@ cat > todo.md << 'EOF'
 - **Next:** Step 4 - Identify Frames
 
 EOF
+
+# Create problem_note.md for issue tracking
+cat > problem_note.md << 'EOF'
+# Problem Notes: X-Shooter Data Reduction Workflow Issues
+
+**Date:** $(date +%Y-%m-%d)
+**Dataset:** [Target Name], [Date], [Mode]
+**Working directory:** `$(pwd)`
+
+---
+
+## Problems Encountered
+
+*Document any problems encountered during the reduction workflow here.*
+
+---
+
+## Problem Template
+
+Copy this template for each new problem:
+
+## Problem [N]: [Brief Title]
+
+### What happened
+[Describe the issue]
+
+### Root cause
+[If known, explain why this happened]
+
+### Fix applied
+[Describe the solution]
+
+### Status
+- [ ] Open
+- [x] Resolved
+- [ ] Workaround applied
+
+---
+
+## Summary
+
+### Issues Found
+- Total problems: 0
+- Resolved: 0
+- Open: 0
+- Workarounds: 0
+
+EOF
+
+echo "✅ Created todo.md and problem_note.md"
 ```
 
 ---

@@ -210,6 +210,83 @@ grep "BIAS" calib_filelist.txt  # Should show BIAS frames
 
 ---
 
+## ⚠️ Dual-Report System (CRITICAL)
+
+**⚠️ IMPORTANT:** Every reduction workflow MUST produce two reports:
+
+1. **problem_note.md** - Record of problems encountered and solutions applied
+2. **results.md** - Summary of reduction results and data products
+
+**⚠️ CRITICAL RULES:**
+- **⚠️ Create problem_note.md at the START of the workflow**
+- **⚠️ Update problem_note.md WHENEVER a problem is encountered or solved**
+- **⚠️ Create results.md at the END of Step 6B (after science reduction)**
+- **⚠️ Use the provided templates to ensure consistent report format**
+
+**Report templates are available in `skills/templates/`:**
+- `problem_note_template.md` - Template for problem tracking
+- `results_report_template.md` - Template for final results summary
+
+**Why this matters:**
+- **problem_note.md** captures what went wrong and how you fixed it — essential for reproducibility
+- **results.md** documents the final data products — essential for future use and publication
+- Together, they provide a complete record of your reduction workflow
+
+**Example problem_note.md structure:**
+```markdown
+# Problem Notes: X-Shooter Data Reduction Workflow Issues
+
+**Date:** 2025-06-11
+**Dataset:** Fairall49, 2019-06-25/26, NODDING mode
+**Working directory:** `/path/to/working/directory/`
+
+---
+
+## Problem 1: FITS Header Keyword Format
+
+### What happened
+The actual FITS header keywords use `ESO` prefix format instead of standard keywords.
+
+### Root cause
+ESO X-Shooter files use `ESO SEQ ARM` instead of `SEQ.ARM`.
+
+### Fix applied
+Updated scripts to use correct ESO keyword format.
+
+### Status
+- [x] Resolved
+```
+
+**Example results.md structure:**
+```markdown
+# X-Shooter Data Reduction Report
+
+**Target:** Fairall49
+**Observation Date:** 2019-06-26
+**Observation Mode:** NODDING
+
+---
+
+## Data Summary
+
+| Arm | Science Frames | Output File |
+|-----|---------------|-------------|
+| UVB | 2 | SCI_SLIT_FLUX_MERGE1D_UVB.fits |
+| VIS | 2 | SCI_SLIT_FLUX_MERGE1D_VIS.fits |
+| NIR | 2 | SCI_SLIT_FLUX_MERGE1D_NIR.fits |
+
+---
+
+## Output Products
+
+### Flux Calibration
+- UVB: RESPONSE_MERGE1D_SLIT_UVB.fits ✅
+- VIS: RESPONSE_MERGE1D_SLIT_VIS.fits ✅
+- NIR: RESPONSE_MERGE1D_SLIT_NIR.fits ✅
+```
+
+---
+
 ## Next Steps
 
 Choose your starting point:

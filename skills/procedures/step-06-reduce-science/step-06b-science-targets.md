@@ -155,6 +155,70 @@ ls red/science/*/SCI_SLIT_MERGE1D_*.fits
 
 ---
 
+## Create Results Report
+
+**⚠️ CRITICAL:** After completing science reduction, create a final results report.
+
+```bash
+# Create results.md documenting the reduction outcomes
+cat > results.md << 'EOF'
+# X-Shooter Data Reduction Report
+
+**Target:** [Target Name]
+**Observation Date:** [YYYY-MM-DD]
+**Observation Mode:** [NODDING/STARED]
+**Reduced by:** [Your Name]
+**Date Reduced:** $(date +%Y-%m-%d)
+
+---
+
+## Data Summary
+
+| Arm | Science Frames | Output File |
+|-----|---------------|-------------|
+| UVB | [N] | SCI_SLIT_FLUX_MERGE1D_UVB.fits |
+| VIS | [N] | SCI_SLIT_FLUX_MERGE1D_VIS.fits |
+| NIR | [N] | SCI_SLIT_FLUX_MERGE1D_NIR.fits |
+
+---
+
+## Output Products
+
+### Flux Calibration (Response Curves)
+
+| Arm | Response File | Status |
+|-----|--------------|--------|
+| UVB | RESPONSE_MERGE1D_SLIT_UVB.fits | ✅ |
+| VIS | RESPONSE_MERGE1D_SLIT_VIS.fits | ✅ |
+| NIR | RESPONSE_MERGE1D_SLIT_NIR.fits | ✅ |
+
+### Science Reduction
+
+| Arm | Output File | Status | Quality Notes |
+|-----|-------------|--------|---------------|
+| UVB | SCI_SLIT_FLUX_MERGE1D_UVB.fits | ✅ | [Notes] |
+| VIS | SCI_SLIT_FLUX_MERGE1D_VIS.fits | ✅ | [Notes] |
+| NIR | SCI_SLIT_FLUX_MERGE1D_NIR.fits | ✅ | [Notes] |
+
+---
+
+## Files and Locations
+
+**Working directory:** `$(pwd)`
+
+**Key outputs:**
+- `red/science/[ARM]/SCI_SLIT_FLUX_MERGE1D_[ARM].fits`
+- `red/response/[ARM]/RESPONSE_MERGE1D_SLIT_[ARM].fits`
+
+EOF
+
+echo "✅ Created results.md"
+```
+
+**⚠️ REMEMBER:** The results.md file, along with problem_note.md, provides a complete record of your reduction workflow.
+
+---
+
 ## Update Todo List
 
 **⚠️ CRITICAL:** Before proceeding to Step 7, update your todo.md:
