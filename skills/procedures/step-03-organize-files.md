@@ -41,6 +41,9 @@ mkdir -p logs/response/{UVB,VIS,NIR}
 mkdir -p logs/science/{UVB,VIS,NIR}
 mkdir -p red/telluric_molecfit/{UVB,VIS,NIR}
 
+# Create directory for ESO pipeline products (we don't use these)
+mkdir -p phase3_data
+
 # Create todo list for workflow tracking
 cat > todo.md << 'EOF'
 # X-Shooter Data Reduction Workflow Checklist
@@ -128,27 +131,54 @@ echo "✅ Created todo.md and problem_note.md"
 
 ---
 
-## Organize Files
+## ⚠️ Separate ESO Pipeline Products
 
-**Group files by:**
-1. **Observation Block (OB)** - Primary grouping
-2. **Night** - Within each OB
-3. **Arm** - UVB, VIS, NIR
+**⚠️ CRITICAL:** This workflow reduces data from RAW files only.
 
-**Placement rules:**
-- Raw frames → `raw/<ARM>/`
-- Processed calibrations → `calibrations/` (auto-generated)
-- Response curves → `response/<ARM>/` (auto-generated)
-- Science spectra → `science/<ARM>/` (auto-generated)
-- Telluric-corrected → `telluric/<ARM>/` (auto-generated)
+ESO provides both raw files and pipeline-reduced products. The X-Shooter skills are designed to work with raw data only.
+
+**Files to identify and move:**
+- `ADP.*` files - ESO pipeline-reduced science products
+- These should be moved to `phase3_data/` directory
+- We do NOT use these in our reduction workflow
+
+**⚠️ Why we reduce from raw data:**
+- Raw data gives you full control over the reduction process
+- You can apply the latest calibration methods
+- Pipeline products may use outdated calibrations or settings
+- Custom reduction allows better quality control and troubleshooting
+
+**Move pipeline products out of the way:**
+```bash
+# Check for ESO pipeline products
+ls ADP.* 2>/dev/null | head -5
+
+# Create phase3_data directory for ESO pipeline products
+mkdir -p phase3_data
+
+# Move all ADP.* files to phase3_data
+if ls ADP.* 2>/dev/null >&/dev/null; then
+    echo "Moving ESO pipeline products to phase3_data/..."
+    mv ADP.* phase3_data/
+    echo "✅ Moved $(ls phase3_data/ | wc -l | tr -d ' ') ADP files to phase3_data/"
+else
+    echo "No ADP files found - continuing with raw data"
+fi
+```
+
+**Note:** The `phase3_data/` directory contains ESO's pipeline-reduced products. These are kept for reference but are NOT used in our reduction workflow.
 
 ---
 
+## Organize Files
+
 ## Tips
 
+- **⚠️ Work from RAW data only:** The X-Shooter skills reduce data from raw XSHOO files, not ESO pipeline products
 - **Keep original filenames:** Don't rename FITS files
-- **Organize by OB:** Makes tracking easier
-- **Separate by arm:** Prevents confusion between UVB/VIS/NIR data
+- **Move ADP files out:** Pipeline products (ADP.*) go to phase3_data/ and are not used
+- **Organize by arm:** Prevents confusion between UVB/VIS/NIR data
+- **Document your data:** Use todo.md and problem_note.md to track progress
 
 ---
 
@@ -164,21 +194,32 @@ See [directory-structure.md](../references/directory-structure.md) for the compl
 
 ```bash
 # Directory structure exists
-ls -ld raw raw/UVB raw/VIS raw/NIR calibrations response science telluric
+ls -ld raw raw/UVB raw/VIS raw/NIR calibrations proc_calib sof phase3_data
 # Expected: All directories listed
 
-# Files are organized by arm
-ls raw/UVB/ | head -3
-ls raw/VIS/ | head -3
-ls raw/NIR/ | head -3
-# Expected: FITS files in each arm directory
+# No ADP files in working directory (they should be in phase3_data)
+ls ADP.* 2>/dev/null
+# Expected: No output (ADP files moved to phase3_data)
+
+# ADP files are in phase3_data
+ls phase3_data/ADP.* 2>/dev/null | head -3
+# Expected: ADP files listed here (if any were present)
+
+# Files are organized by arm (if using arm subdirectories)
+# OR verify raw FITS files exist in current directory
+ls XSHOO.* 2>/dev/null | head -3 || ls raw/UVB/*.fits | head -3
+# Expected: Raw XSHOO files present
 
 # You're in the working directory
-pwd | grep xshoo
-# Expected: Path contains "xshoo"
+pwd
+# Expected: Your working directory path
 ```
 
-**✅ Ready for Step 4 when:** Directory structure exists and files are organized by arm.
+**✅ Ready for Step 4 when:**
+- Directory structure exists
+- No ADP files in working directory (moved to phase3_data if present)
+- Raw XSHOO files are ready for processing
+- todo.md and problem_note.md created
 
 ---
 

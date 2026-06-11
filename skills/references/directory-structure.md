@@ -8,10 +8,12 @@
 
 ```
 xshoo_target_2019-06-26/
-├── raw/                          # Raw FITS files from ESO
+├── raw/                          # Raw FITS files from ESO (XSHOO.*)
 │   ├── UVB/
 │   ├── VIS/
 │   └── NIR/
+├── phase3_data/                  # ESO pipeline products (ADP.*, NOT used)
+│   ├── ADP.*.fits                # Pipeline-reduced products for reference only
 ├── calibrations/                 # Processed calibration files
 │   ├── MASTER_BIAS_UVB.fits
 │   ├── MASTER_FLAT_SLIT_UVB.fits
@@ -44,6 +46,9 @@ xshoo_target_2019-06-26/
 │       └── NIR/
 ├── raw_filelist.txt             # List of raw science frames
 ├── calib_filelist.txt           # List of calibration frames
+├── todo.md                       # Workflow progress tracking
+├── problem_note.md              # Issue and solution tracking
+├── results.md                    # Final reduction report (created at end)
 └── run_scired.sh                # Science reduction script
 ```
 
@@ -56,6 +61,14 @@ Raw FITS files downloaded from ESO, organized by arm:
 - `UVB/` - Ultraviolet-blue arm raw frames
 - `VIS/` - Visible arm raw frames
 - `NIR/` - Near-infrared arm raw frames
+
+**⚠️ Important:** The X-Shooter skills reduce data from raw XSHOO.* files only, not ESO pipeline products.
+
+### phase3_data/
+ESO pipeline-reduced products (for reference only, NOT used in reduction):
+- `ADP.*.fits` - Pipeline-reduced science products
+- These files are kept for comparison but are not part of the reduction workflow
+- The X-Shooter skills perform custom reduction from raw data for better quality control
 
 ### calibrations/
 Processed calibration master frames (auto-generated):
