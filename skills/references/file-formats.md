@@ -73,14 +73,17 @@ Contains calibration frames:
 
 ## Generating File Lists
 
-Use `inspect_frames.py` to generate file lists automatically:
+Use the dedicated scripts to generate file lists:
 
 ```bash
-# Generate raw file list (manual or from file discovery)
-python scripts/inspect_frames.py raw_filelist.txt
+# Generate raw file list (science frames)
+python scripts/make_raw_filelist.py raw/
 
 # Generate calibration file list
-python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
+python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
+
+# Optional: Diagnose existing file lists
+python scripts/inspect_frames.py raw_filelist.txt
 ```
 
 ---

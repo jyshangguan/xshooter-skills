@@ -69,7 +69,7 @@ test -f raw_filelist.txt || echo "Need to create raw_filelist.txt"
 
 **If directories don't exist:** Return to [Step 3: Organize Files](step-03-organize-files.md)
 
-**If raw_filelist.txt doesn't exist:** Create it manually (see [file-formats.md](../references/file-formats.md))
+**If file lists don't exist:** Generate them using the scripts below
 
 ---
 

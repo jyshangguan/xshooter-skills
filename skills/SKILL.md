@@ -89,14 +89,16 @@ flowchart LR
 
 ## Common Tasks
 
-**Diagnose frame types:**
+**Generate file lists:**
 ```bash
-python scripts/inspect_frames.py raw_filelist.txt
-```
+# Generate raw_filelist.txt (science frames)
+python scripts/make_raw_filelist.py raw/
 
-**Generate calibration file list:**
-```bash
-python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
+# Generate calib_filelist.txt (calibration frames)
+python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
+
+# Optional: Diagnose existing file lists
+python scripts/inspect_frames.py raw_filelist.txt
 ```
 
 **Reduce flux standard:**

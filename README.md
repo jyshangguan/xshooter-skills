@@ -85,15 +85,16 @@ Scripts can also be run from the command line:
 
 ```bash
 # From the repo root (if cloned directly)
-python skills/scripts/inspect_frames.py raw_filelist.txt
+python skills/scripts/make_raw_filelist.py raw/
 python skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
 ```
 
 ## Quick Start
 
 ```bash
-# 1. Inspect your data and generate calibration file list
-python skills/scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
+# 1. Generate file lists from your FITS files
+python skills/scripts/make_raw_filelist.py raw/
+python skills/scripts/make_calib_filelist.py -r raw/ -p proc_calib/
 
 # 2. Reduce flux standard (creates response curves)
 python skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
@@ -137,7 +138,9 @@ source config.local
 
 | Script | Purpose |
 |--------|---------|
-| `inspect_frames.py` | Diagnose frame types and generate calibration file lists |
+| `make_raw_filelist.py` | Generate raw_filelist.txt from science frames |
+| `make_calib_filelist.py` | Generate calib_filelist.txt from calibration frames |
+| `inspect_frames.py` | Diagnose frame types in existing file lists |
 | `make_response_sof.py` | Create SOF files for flux standard reduction |
 | `make_full_sof.py` | Create SOF files for science target reduction |
 | `make_xsh_molecfit_sof.py` | Setup telluric correction (molecfit) |

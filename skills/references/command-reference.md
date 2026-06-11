@@ -4,25 +4,77 @@
 
 ---
 
-## inspect_frames.py
+## make_raw_filelist.py
 
-Diagnose frame types and generate file lists.
+Generate raw_filelist.txt from FITS files in raw/ directories.
 
 ```bash
-python scripts/inspect_frames.py raw_filelist.txt [--output-calib calib_filelist.txt]
+python scripts/make_raw_filelist.py [raw_directory] [OPTIONS]
+```
+
+**Options:**
+- `raw_directory` - Raw data directory (default: `raw/`)
+- `--output`, `-o PATH` - Output file list (default: `raw_filelist.txt`)
+
+**Examples:**
+```bash
+# Basic usage
+python scripts/make_raw_filelist.py raw/
+
+# Custom output
+python scripts/make_raw_filelist.py raw/ -o my_raw_list.txt
+
+# Different directory
+python scripts/make_raw_filelist.py /path/to/data/
+```
+
+---
+
+## make_calib_filelist.py
+
+Generate calib_filelist.txt from calibration FITS files.
+
+```bash
+python scripts/make_calib_filelist.py [OPTIONS]
+```
+
+**Options:**
+- `--raw-dir`, `-r PATH` - Raw data directory (default: `raw/`)
+- `--proc-calib`, `-p PATH` - Processed calibration directory (default: `proc_calib/`)
+- `--output`, `-o PATH` - Output file list (default: `calib_filelist.txt`)
+
+**Examples:**
+```bash
+# Basic usage
+python scripts/make_calib_filelist.py -r raw/ -p proc_calib/
+
+# Multiple calibration directories
+python scripts/make_calib_filelist.py -r raw/ -p proc_calib/ -p calib/
+
+# Custom output
+python scripts/make_calib_filelist.py -r raw/ -o my_calib_list.txt
+```
+
+---
+
+## inspect_frames.py
+
+Diagnose frame types in existing file lists.
+
+```bash
+python scripts/inspect_frames.py raw_filelist.txt
 ```
 
 **Options:**
 - `filelist` - Input file list (required)
-- `--output-calib PATH` - Generate calib_filelist.txt from calibration frames
 
 **Examples:**
 ```bash
 # Diagnose frame types
 python scripts/inspect_frames.py raw_filelist.txt
 
-# Generate calibration file list
-python scripts/inspect_frames.py raw_filelist.txt --output-calib calib_filelist.txt
+# Diagnose calibration file list
+python scripts/inspect_frames.py calib_filelist.txt
 ```
 
 ---
