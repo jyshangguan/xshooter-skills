@@ -22,7 +22,7 @@ This skill guides you through the complete X-Shooter data reduction workflow in 
 4. **Identify Frames** - Diagnose frame types with `inspect_frames.py`
 5. **Process Calibrations** - Create calibration file list
 6. **Reduce Science Data** - Flux standards → Science targets
-7. **Telluric Correction** - Remove atmospheric absorption (optional)
+7. **Telluric Correction** - Remove atmospheric absorption (recommended for VIS/NIR)
 8. **Visualize Spectra** - Plot final results
 
 **Where to start:**
@@ -309,7 +309,7 @@ grep "BIAS" calib_filelist.txt  # Should show BIAS frames
 - [ ] Step 4: Identify Frames and Generate File Lists ← **CURRENT**
 - [ ] Step 5: Reduce Flux Standard (Create Response Curves)
 - [ ] Step 6: Reduce Science Targets with Flux Calibration
-- [ ] Step 7: Apply Telluric Correction (Optional)
+- [ ] Step 7: Apply Telluric Correction (Recommended)
 - [ ] Step 8: Visualize Final Spectra
 
 ## Progress Tracking

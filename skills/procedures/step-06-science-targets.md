@@ -180,7 +180,12 @@ ls red/science/*/SCI_SLIT_MERGE1D_*.fits
 
 **✅ Ready for Step 7 when:** Flux-calibrated science spectra exist for all arms.
 
-**⏭️ Skipping telluric correction?** Proceed directly to [Step 8: Visualize Spectra](step-08-visualize-spectra.md)
+**⏭️ Only skip telluric correction if:**
+- Molecfit is not available (check Step 0 setup)
+- Working with UVB-only data
+- Specifically advised to skip by your science advisor
+
+**Otherwise, proceed to [Step 7: Telluric Correction](step-07-telluric-correction.md)** to remove atmospheric absorption features.
 
 ---
 
@@ -276,4 +281,4 @@ grep "← \*\*CURRENT\*\*" todo.md
 
 ## Next Step
 
-With science spectra reduced, proceed to [Step 7: Telluric Correction](step-07-telluric-correction.md) (optional for VIS/NIR arms).
+With science spectra reduced, proceed to [Step 7: Telluric Correction](step-07-telluric-correction.md) (recommended for VIS/NIR arms to remove atmospheric absorption).

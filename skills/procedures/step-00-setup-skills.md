@@ -93,7 +93,24 @@ ls "$XSHOOTER_STATIC_CALIB_DIR/SPECTRAL_FORMAT_TAB_UVB.fits"
 ls "$TELLURICCORRDIR/../molecfit/data/"
 ```
 
-**If these commands succeed**, your setup is complete! Proceed to [Step 1: Download Files](step-01-download.md).
+**⚠️ IMPORTANT: Check molecfit availability**
+
+Telluric correction is **strongly recommended** for VIS and NIR arms to remove atmospheric absorption lines. Verify molecfit is installed:
+
+```bash
+# Check if molecfit recipe exists
+esorex --man xsh_molecfit_model 2>/dev/null && echo "✓ Molecfit available" || echo "✗ Molecfit NOT available"
+
+# Verify lnfl binary exists
+ls "$TELLURICCORRDIR/../molecfit/bin/lnfl" 2>/dev/null && echo "✓ LBLRTM available" || echo "✗ LBLRTM NOT available"
+```
+
+**If molecfit is NOT available:**
+- Telluric correction (Step 7) will be skipped
+- Your VIS/NIR spectra will contain atmospheric absorption features
+- Consider installing molecfit: `sudo port install esopipe-xshoo` (macOS) or install from ESO
+
+**If both static calibrations and molecfit are available**, your setup is complete! Proceed to [Step 1: Download Files](step-01-download.md).
 
 ---
 
@@ -196,6 +213,38 @@ Paths will vary - use the manual search method above.
 cp config.example config.local
 # Then edit config.local with your paths
 ```
+
+### "molecfit not available"
+
+**Problem:** Telluric correction recipes (xsh_molecfit_*) are not installed.
+
+**Impact:**
+- Step 7 (Telluric Correction) will be skipped
+- VIS and NIR spectra will contain atmospheric absorption features
+- Flux calibration may be less accurate in affected wavelength regions
+
+**Solution (macOS):**
+```bash
+# Install molecfit via MacPorts
+sudo port install esopipe-xshoo
+
+# Verify installation
+esorex --man xsh_molecfit_model
+```
+
+**Solution (Linux):**
+```bash
+# Install molecfit from ESO
+# Download from: https://www.eso.org/sci/software/pipe_aero.html
+
+# Or check if already installed
+esorex --man xsh_molecfit_model
+```
+
+**If molecfit cannot be installed:**
+- Proceed with data reduction - Step 7 will be skipped automatically
+- Note in your results report that telluric correction was not applied
+- Consider alternative telluric correction methods (e.g., standard star division)
 
 ---
 

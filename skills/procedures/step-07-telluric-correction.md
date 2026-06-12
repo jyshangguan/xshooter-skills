@@ -1,6 +1,17 @@
-# Step 7: Apply Telluric Correction (Optional)
+# Step 7: Apply Telluric Correction (Recommended)
 
 **Purpose:** Remove atmospheric absorption lines from VIS and NIR arm spectra.
+
+**⚠️ IMPORTANT:** Telluric correction is strongly recommended for VIS and NIR data to:
+- Remove atmospheric absorption features (O₂, H₂O, CO₂, etc.)
+- Improve flux calibration accuracy
+- Enable accurate continuum fitting and line analysis
+- Produce publication-quality spectra
+
+**Skip only if:**
+- Molecfit is not installed (check in Step 0)
+- Working with UVB-only data (telluric effects minimal)
+- Specifically instructed to skip by your science advisor
 
 ---
 
@@ -179,7 +190,10 @@ file red/telluric_molecfit/*/SCIENCE_TELLURIC_CORR_*.fits
 
 **✅ Ready for Step 8 when:** Telluric-corrected spectra exist for VIS and NIR arms.
 
-**⏭️ Skipping telluric correction?** Proceed directly to [Step 8: Visualize Spectra](step-08-visualize-spectra.md) with original science spectra.
+**⏭️ If molecfit was not available:**
+- Proceed to [Step 8: Visualize Spectra](step-08-visualize-spectra.md) with flux-calibrated spectra
+- Note in your results report that telluric correction was not applied
+- Your spectra will contain atmospheric absorption features
 
 ---
 
@@ -209,4 +223,6 @@ grep "← \*\*CURRENT\*\*" todo.md
 
 ## Next Step
 
-With telluric correction complete (optional), proceed to [Step 8: Visualize Spectra](step-08-visualize-spectra.md) to plot your results.
+With telluric correction complete, proceed to [Step 8: Visualize Spectra](step-08-visualize-spectra.md) to plot your results.
+
+**If you skipped telluric correction** (molecfit not available), proceed directly to Step 8 with your flux-calibrated spectra. Note in your results report that telluric correction was not applied.

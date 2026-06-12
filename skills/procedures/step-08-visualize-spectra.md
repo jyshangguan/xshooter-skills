@@ -219,7 +219,7 @@ Congratulations! You've completed the X-Shooter data reduction workflow:
 5. ✅ Processed calibrations
 6. ✅ Reduced flux standards
 7. ✅ Reduced science targets
-8. ✅ Applied telluric correction (optional)
+8. ✅ Applied telluric correction (recommended, skipped if molecfit unavailable)
 9. ✅ Visualized final spectra
 
 **Your final spectrum:** `SCI_SLIT_FLUX_MERGE1D_<ARM>.fits` in `red/science/<ARM>/`
