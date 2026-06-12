@@ -30,10 +30,19 @@ When making changes to the X-Shooter skills package, **ALWAYS** update the versi
 
 ### Files That Need Version Updates
 
-When updating version, check these files for version references:
-1. **SKILL.md** - Line 4: `version: 1.0.0`
-2. **package.json** or **manifest.json** - Version field (if exists)
-3. Any other metadata files with version information
+**⚠️ ONLY ONE file needs version updates:**
+
+1. **`.claude-plugin/plugin.json`** - Line 4: `"version": "1.0.1"`
+   - This is the **single source of truth** for the package version
+   - The `claude plugins update` command reads this file
+
+**Quick update command:**
+```bash
+# Update version in plugin.json (e.g., 1.0.1 → 1.0.2)
+sed -i '' 's/"version": "1.0.1"/"version": "1.0.2"/' .claude-plugin/plugin.json
+```
+
+**Note:** `marketplace.json` also has a version field but it's typically kept in sync with `plugin.json` for marketplace functionality.
 
 ### Why This Matters
 
@@ -48,12 +57,12 @@ The `claude plugins update` command only fetches updates when the version number
 # Make your changes
 vim skills/SKILL.md
 
-# Update version in SKILL.md
-# Change: version: 1.0.0 → version: 1.0.1
+# Update version in plugin.json ONLY
+# Change: "version": "1.0.1" → "version": "1.0.2"
 
 # Commit and push
 git add -A
-git commit -m "Fix: Correct script paths, bump to 1.0.1"
+git commit -m "Fix: Correct script paths, bump to 1.0.2"
 git push
 
 # Users can now update with:

@@ -1,7 +1,6 @@
 ---
 name: xshooter
 description: Use this skill when the user asks for "X-Shooter data reduction", "X-Shooter spectra", "flux calibration", "telluric correction", "reduce X-Shooter data", "X-Shooter pipeline", "flux standard reduction", or discusses X-Shooter echelle spectroscopy reduction, ESO X-Shooter instrument, processing X-Shooter FITS data, or organizing X-Shooter files from ESO archive.
-version: 1.0.1
 ---
 
 # X-Shooter Data Reduction Skill
@@ -9,7 +8,6 @@ version: 1.0.1
 **Description:** Complete X-Shooter echelle spectroscopy data reduction workflow from downloaded ESO files to final flux-calibrated and telluric-corrected spectra.
 
 **Author:** Shangguan Jinyi
-**Version:** 1.0.0
 
 ---
 
