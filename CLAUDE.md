@@ -1,6 +1,6 @@
 # X-Shooter Skills Development Notes
 
-**Version:** 1.0.1
+**Version:** 1.0.2
 
 ---
 
