@@ -16,9 +16,16 @@ from typing import Dict, List, Optional, Tuple
 # ----------------------------
 # Configuration paths
 # ----------------------------
-# Use environment variable if set, otherwise use default
-STATIC_CALIB_DIR = Path(os.getenv("XSHOOTER_STATIC_CALIB_DIR",
-    "/opt/local/var/macports/software/esopipe-xshoo-datastatic/esopipe-xshoo-datastatic-3.8.3_2.darwin_24.noarch/opt/local/share/esopipes/datastatic/xshoo-3.8.3"))
+# Require environment variable for robust path handling
+# Run step-00-setup-skills.md to configure these paths
+static_calib_env = os.getenv("XSHOOTER_STATIC_CALIB_DIR")
+if not static_calib_env:
+    raise SystemExit(
+        "ERROR: XSHOOTER_STATIC_CALIB_DIR environment variable not set.\n"
+        "Please run Step 0 (step-00-setup-skills.md) to configure your X-Shooter installation paths.\n"
+        "Run: python scripts/find_xshoo_paths.py"
+    )
+STATIC_CALIB_DIR = Path(static_calib_env)
 
 # where your processed calibration products are (after renaming/copying)
 # response curves are created in red/response/ and used directly from there

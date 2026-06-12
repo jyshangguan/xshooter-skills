@@ -94,15 +94,17 @@ echo $TELLURICCORRDIR
 ## Generate Molecfit SOF Files
 
 ```bash
+# Make sure you've sourced your config.local first
+source config.local
+
 python scripts/make_xsh_molecfit_sof.py \
-  --reduction-root $(pwd) \
-  --telluriccorrdir /opt/local/
+  --reduction-root $(pwd)
 ```
 
 **Options:**
 - `--reduction-root PATH` - Path to reduction directory (required)
 - `--arms ARM1 ARM2` - Arms to run: VIS NIR (default: VIS NIR)
-- `--telluriccorrdir PATH` - Set TELLURICCORRDIR (pipeline install root)
+- `--telluriccorrdir PATH` - Set TELLURICCORRDIR (optional, uses $TELLURICCORRDIR if not set)
 - `--wave-include-vis WAVES` - WAVE_INCLUDE boundaries for VIS (microns)
 - `--wave-include-nir WAVES` - WAVE_INCLUDE boundaries for NIR (microns)
 

@@ -11,6 +11,8 @@
 # AUTO-DETECTION: Run the path detection script first:
 #   python scripts/find_xshoo_paths.py
 # This will automatically find your X-Shooter installation paths.
+#
+# For detailed setup instructions, see: procedures/step-00-setup-skills.md
 
 # X-Shooter Static Calibration Directory
 # Contains static calibration files:

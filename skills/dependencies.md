@@ -44,7 +44,7 @@ The scripts require two path configurations specific to your installation. These
 
 ### Auto-detect Installation Paths
 
-**Run the path detection script** (works on macOS and Linux):
+**Run the automatic setup** (recommended - see [Step 0: Setup Skills](procedures/step-00-setup-skills.md)):
 
 ```bash
 python scripts/find_xshoo_paths.py
@@ -62,6 +62,8 @@ python scripts/find_xshoo_paths.py
 export XSHOOTER_STATIC_CALIB_DIR="/opt/local/share/esopipes/datastatic/xshoo-3.8.3"
 export TELLURICCORRDIR="/opt/local/lib/esopipes/xshoo-3.8.3"
 ```
+
+**For detailed setup instructions, see [Step 0: Setup Skills](procedures/step-00-setup-skills.md)**
 
 ### Create Your Personal Configuration File
 

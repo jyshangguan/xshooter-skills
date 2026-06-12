@@ -74,7 +74,7 @@ cat > todo.md << 'EOF'
 
 ## Progress Tracking
 
-- **Completed:** 2/8 steps (25%)
+- **Completed:** 2/9 steps (22%)
 - **Current:** Step 3 - Organize Files
 - **Next:** Step 4 - Identify Frames
 

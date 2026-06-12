@@ -29,7 +29,7 @@ Outputs
 Usage
 -----
   python make_xsh_molecfit_files.py --reduction-root /path/to/xshoo_reduction \
-      --telluriccorrdir /nfs/home/liruancun/Softwares/xshoo_pip
+      --telluriccorrdir $TELLURICCORRDIR
 
   bash /path/to/xshoo_reduction/red/telluric_molecfit/run_molecfit.sh
 
@@ -142,6 +142,18 @@ def main() -> None:
 
     args = ap.parse_args()
 
+    # Handle TELLURICCORRDIR: use argument, environment variable, or fail with helpful message
+    telluriccorrdir = args.telluriccorrdir
+    if not telluriccorrdir:
+        telluriccorrdir = os.getenv("TELLURICCORRDIR")
+    if not telluriccorrdir:
+        raise SystemExit(
+            "ERROR: TELLURICCORRDIR not set. Please run Step 0 (step-00-setup-skills.md) "
+            "to configure your X-Shooter installation paths.\n"
+            "Run: python scripts/find_xshoo_paths.py\n"
+            "Or pass --telluriccorrdir argument."
+        )
+
     red = args.reduction_root / "red"
     sci_root = red / "science"
     out_root = red / "telluric_molecfit"
@@ -167,8 +179,8 @@ def main() -> None:
         "# Run from anywhere; each block cd's into its arm directory.",
         "",
     ]
-    if args.telluriccorrdir:
-        run_lines += [f'export TELLURICCORRDIR="{args.telluriccorrdir}"', ""]
+    if telluriccorrdir:
+        run_lines += [f'export TELLURICCORRDIR="{telluriccorrdir}"', ""]
     else:
         run_lines += [
             "# IMPORTANT: MOLECFIT needs TELLURICCORRDIR to locate bin/lnfl and LBLRTM",

@@ -180,7 +180,7 @@ ls red/science/*/SCI_SLIT_MERGE1D_*.fits
 
 **✅ Ready for Step 7 when:** Flux-calibrated science spectra exist for all arms.
 
-**⏭️ Skipping telluric correction?** Proceed directly to [Step 8: Visualize Spectra](../step-08-visualize-spectra.md)
+**⏭️ Skipping telluric correction?** Proceed directly to [Step 8: Visualize Spectra](step-08-visualize-spectra.md)
 
 ---
 
@@ -276,4 +276,4 @@ grep "← \*\*CURRENT\*\*" todo.md
 
 ## Next Step
 
-With science spectra reduced, proceed to [Step 7: Telluric Correction](../step-07-telluric-correction.md) (optional for VIS/NIR arms).
+With science spectra reduced, proceed to [Step 7: Telluric Correction](step-07-telluric-correction.md) (optional for VIS/NIR arms).

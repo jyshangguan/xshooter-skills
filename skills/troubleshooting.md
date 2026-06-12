@@ -130,14 +130,12 @@ fitsheader -k 'HIERARCH ESO DET WIN1 BINY' raw/your_file.fits
 # Source your configuration
 source config.local
 
-# Or export manually
-export TELLURICCORRDIR="/path/to/xshoo/pipeline"
-
 # Verify
 echo $TELLURICCORRDIR
 ```
 
-See [dependencies.md](dependencies.md) for setup details.
+For detailed setup instructions, see [Step 0: Setup Skills](procedures/step-00-setup-skills.md)
+or [dependencies.md](dependencies.md).
 
 ---
 

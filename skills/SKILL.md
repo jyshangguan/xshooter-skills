@@ -13,8 +13,9 @@ description: Use this skill when the user asks for "X-Shooter data reduction", "
 
 ## Quick Start
 
-This skill guides you through the complete X-Shooter data reduction workflow in 8 steps:
+This skill guides you through the complete X-Shooter data reduction workflow in 9 steps:
 
+0. **Setup Skills** - Configure X-Shooter pipeline paths (REQUIRED FIRST STEP)
 1. **Download Files** - Retrieve data from ESO archive
 2. **Inspect & Decompress** - Verify and decompress downloaded files
 3. **Organize Files** - Set up directory structure
@@ -25,7 +26,8 @@ This skill guides you through the complete X-Shooter data reduction workflow in 
 8. **Visualize Spectra** - Plot final results
 
 **Where to start:**
-- **Starting from scratch?** Begin with [Step 1](procedures/step-01-download.md)
+- **⚠️ FIRST TIME USERS?** Start with [Step 0](procedures/step-00-setup-skills.md) - REQUIRED setup
+- **Starting from scratch?** Begin with [Step 0](procedures/step-00-setup-skills.md), then [Step 1](procedures/step-01-download.md)
 - **Already have FITS files?** Start at [Step 2](procedures/step-02-inspect-decompress.md) or [Step 3](procedures/step-03-organize-files.md)
 - **Need to diagnose frame types?** Go to [Step 4](procedures/step-04-identify-frames.md)
 - **Troubleshooting issues?** See [troubleshooting.md](troubleshooting.md)
@@ -312,7 +314,7 @@ grep "BIAS" calib_filelist.txt  # Should show BIAS frames
 
 ## Progress Tracking
 
-- **Completed:** 3/8 steps (38%)
+- **Completed:** 3/9 steps (33%)
 - **Current:** Step 4 - Identify Frames
 - **Next:** Step 5 - Reduce Flux Standard
 ```
