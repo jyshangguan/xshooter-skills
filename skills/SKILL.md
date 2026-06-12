@@ -341,8 +341,9 @@ grep "BIAS" calib_filelist.txt  # Should show BIAS frames
 - **⚠️ Use the provided templates to ensure consistent report format**
 
 **Report templates are available in `skills/templates/`:**
-- `problem_note_template.md` - Template for problem tracking
-- `results_report_template.md` - Template for final results summary
+- `problem_note_template.md` - Template for problem tracking during workflow
+- `reduction_summary_template.md` - Comprehensive template for final reduction summary (recommended)
+- `results_report_template.md` - Basic template for final results summary
 
 **Why this matters:**
 - **problem_note.md** captures what went wrong and how you fixed it — essential for reproducibility

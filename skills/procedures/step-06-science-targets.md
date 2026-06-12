@@ -191,10 +191,31 @@ ls red/science/*/SCI_SLIT_MERGE1D_*.fits
 
 ## Create Results Report
 
-**⚠️ CRITICAL:** After completing science reduction, create a final results report.
+**⚠️ CRITICAL:** After completing science reduction, create a comprehensive results report.
+
+A comprehensive results report documents your entire reduction workflow and provides a complete record for future reference and publication purposes.
 
 ```bash
-# Create results.md documenting the reduction outcomes
+# Copy the comprehensive template to your working directory
+cp /path/to/xshooter-skills/skills/templates/reduction_summary_template.md reduction_summary.md
+
+# Edit the template with your specific information
+vim reduction_summary.md
+```
+
+**The comprehensive template includes:**
+- Dataset overview (frames, calibrations, telluric correction)
+- Detailed workflow completion status for all steps
+- Final products with file locations and specifications
+- Data quality assessment and validation checks
+- Technical details (software, observations, processing method)
+- Telluric correction impact analysis (if applicable)
+- Recommendations for next steps and scientific analysis
+- Summary with best products for scientific use
+
+**Alternatively, create a basic report:**
+```bash
+# Create a simple results.md with key information
 cat > results.md << 'EOF'
 # X-Shooter Data Reduction Report
 
@@ -214,42 +235,17 @@ cat > results.md << 'EOF'
 | VIS | [N] | SCI_SLIT_FLUX_MERGE1D_VIS.fits |
 | NIR | [N] | SCI_SLIT_FLUX_MERGE1D_NIR.fits |
 
----
-
-## Output Products
-
-### Flux Calibration (Response Curves)
-
-| Arm | Response File | Status |
-|-----|--------------|--------|
-| UVB | FLUX_SLIT_MERGE1D_UVB.fits | ✅ |
-| VIS | FLUX_SLIT_MERGE1D_VIS.fits | ✅ |
-| NIR | FLUX_SLIT_MERGE1D_NIR.fits | ✅ |
-
-### Science Reduction
-
-| Arm | Output File | Status | Quality Notes |
-|-----|-------------|--------|---------------|
-| UVB | SCI_SLIT_FLUX_MERGE1D_UVB.fits | ✅ | [Notes] |
-| VIS | SCI_SLIT_FLUX_MERGE1D_VIS.fits | ✅ | [Notes] |
-| NIR | SCI_SLIT_FLUX_MERGE1D_NIR.fits | ✅ | [Notes] |
-
----
-
-## Files and Locations
-
-**Working directory:** `$(pwd)`
-
-**Key outputs:**
-- `red/science/[ARM]/SCI_SLIT_FLUX_MERGE1D_[ARM].fits`
-- `red/response/[ARM]/FLUX_SLIT_MERGE1D_[ARM].fits`
-
 EOF
 
-echo "✅ Created results.md"
+echo "✅ Created results.md (basic version)"
+echo "💡 Consider using the comprehensive template for publication-quality reporting"
 ```
 
-**⚠️ REMEMBER:** The results.md file, along with problem_note.md, provides a complete record of your reduction workflow.
+**⚠️ REMEMBER:** The reduction summary provides a complete record of your workflow for:
+- Future reference and reproducibility
+- Publication methods sections
+- Collaboration with other researchers
+- Quality assessment and validation
 
 ---
 
