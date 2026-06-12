@@ -31,6 +31,12 @@ This skill guides you through the complete X-Shooter data reduction workflow in 
 - **Troubleshooting issues?** See [troubleshooting.md](troubleshooting.md)
 - **Setting up dependencies?** See [dependencies.md](dependencies.md)
 
+**⚠️ Before you begin - IMPORTANT:**
+- Call Python scripts **directly** from the xshooter-skills package
+- **DO NOT copy** scripts to your working directory
+- Use full path to scripts: `python /path/to/xshooter-skills/skills/scripts/make_*.py`
+- Or add scripts to your PATH: `export PATH="$PATH:/path/to/xshooter-skills/skills/scripts"`
+
 ---
 
 ## ⚠️ CRITICAL: Always Use Python Scripts
@@ -66,6 +72,17 @@ python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
 # ❌ DO NOT write SOF files manually
 # ❌ DO NOT run xsh_* recipes directly without scripts
 # ❌ DO NOT guess at frame ordering or format
+# ❌ DO NOT copy scripts to your working directory - call them directly
+```
+
+**⚠️ IMPORTANT: Call scripts directly from the skills package:**
+```bash
+# ✅ CORRECT - Call scripts directly from skills package
+python /path/to/xshooter-skills/skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+
+# ❌ WRONG - Do NOT copy scripts to working directory
+cp /path/to/xshooter-skills/skills/scripts/*.py .
+python make_response_sof.py raw_filelist.txt calib_filelist.txt
 ```
 
 **Available Python scripts:**

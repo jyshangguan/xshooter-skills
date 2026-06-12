@@ -92,3 +92,24 @@ claude plugins update xshooter@xshooter-skills
 - This package uses git for version control
 - Hosted at: https://github.com/jyshangguan/xshooter-skills
 - Installed as: `xshooter@xshooter-skills` plugin
+
+---
+
+## Important Usage Notes
+
+**⚠️ Scripts should be called directly from the skills package, NOT copied:**
+
+Users should call Python scripts directly using their full path or by adding to PATH:
+```bash
+# Correct - Call directly
+python /path/to/xshooter-skills/skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
+
+# Or add to PATH
+export PATH="$PATH:/path/to/xshooter-skills/skills/scripts"
+python make_response_sof.py raw_filelist.txt calib_filelist.txt
+```
+
+**DO NOT advise users to copy scripts to working directory** - this causes:
+- Version confusion (using outdated scripts)
+- Path resolution issues
+- Difficulty updating
