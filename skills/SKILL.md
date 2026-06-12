@@ -133,6 +133,32 @@ flowchart LR
 
 ---
 
+## ⚡ Quick Check: Skip Flux Standard if Response Curves Exist
+
+**After Step 4, check if you already have response curves:**
+
+```bash
+# Check if RESPONSE_MERGE1D_SLIT files exist in raw/
+grep "RESPONSE_MERGE1D_SLIT" calib_filelist.txt
+```
+
+**If RESPONSE_MERGE1D_SLIT files are listed:**
+- ✅ You can **skip Step 5** (Flux Standard Reduction)
+- ✅ Proceed directly to [Step 6: Science Targets](procedures/step-06-science-targets.md)
+- ✅ The script will automatically use these existing response curves
+
+**Why this works:**
+- ESO provides Phase 3 processed calibration products including response curves
+- `make_full_sof.py` automatically finds and uses RESPONSE_MERGE1D_SLIT files from `calib_filelist.txt`
+- These files serve the same purpose as newly created response curves
+
+**When to still reduce flux standards:**
+- You want response curves specific to your observation date
+- Existing response curves are from different instrument configurations
+- You need to verify the calibration process works
+
+---
+
 ## Detailed Procedures
 
 | Step | Procedure | Description |

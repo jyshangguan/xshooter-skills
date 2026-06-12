@@ -80,10 +80,10 @@ Generate both file lists from your FITS files using `dfits` and `fitsort`:
 
 ```bash
 # Generate raw_filelist.txt (science frames: flux standards, science targets)
-dfits raw/XSHOO*fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1 > raw_filelist.txt
+dfits raw/XSHOO*fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1 det.read.clock > raw_filelist.txt
 
 # Generate calib_filelist.txt (calibration frames: BIAS, FLAT, WAVE, DARK)
-dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 > calib_filelist.txt
+dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 det.read.clock > calib_filelist.txt
 ```
 
 **What these commands do:**

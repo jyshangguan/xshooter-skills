@@ -64,6 +64,36 @@ The xsh_scired_slit_nod recipe automatically finds and applies these response fi
 
 ---
 
+## Science reduction fails or flux calibration not working
+
+**If science reduction fails or flux calibration doesn't work:**
+
+**Check if calib_filelist.txt contains existing response curves:**
+```bash
+grep "RESPONSE_MERGE1D_SLIT" calib_filelist.txt
+```
+
+**If found, use these existing response curves:**
+```bash
+# Regenerate SOF files (they will use existing response curves)
+python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
+
+# Run science reduction
+./run_scired.sh
+```
+
+**Why this works:**
+- `make_full_sof.py` automatically finds RESPONSE_MERGE1D_SLIT files in `calib_filelist.txt`
+- These ESO-provided response curves are processed Phase 3 products
+- The script prioritizes newly created `red/response/` files but falls back to `calib_filelist.txt`
+
+**Common scenarios where this helps:**
+- Flux standard reduction failed (Step 5)
+- Flux standard frames not available in your dataset
+- Quick testing with existing calibrations
+
+---
+
 ## "Image sizes don't match"
 
 **⚠️ This is usually NOT a problem!**
