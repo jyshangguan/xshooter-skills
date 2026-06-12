@@ -59,7 +59,7 @@ python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
 python scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
 
 # ✅ Run the generated reduction scripts
-./sof/response/run_nod_<TARGET>_<DATE>_UVB.sh
+./run_nod_<TARGET>_<DATE>_UVB.sh
 ./run_scired.sh
 ```
 
@@ -203,7 +203,7 @@ python scripts/inspect_frames.py raw_filelist.txt
 **Reduce flux standard:**
 ```bash
 python scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
-./sof/response/run_nod_<TARGET>_<DATE>_UVB.sh
+./run_nod_<TARGET>_<DATE>_UVB.sh
 ```
 
 **Reduce science target:**
