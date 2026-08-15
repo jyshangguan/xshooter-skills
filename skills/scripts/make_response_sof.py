@@ -215,17 +215,20 @@ STATIC_TABLES = {
         "SPECTRAL_FORMAT_TAB_UVB": "SPECTRAL_FORMAT_TAB_UVB.fits",
         "ATMOS_EXT_UVB": "xsh_paranal_extinct_model_uvb.fits",
         "FLUX_STD_CATALOG_UVB": "xsh_star_catalog_uvb.fits",  # Standard star catalog
+        "RESP_FIT_POINTS_CAT_UVB": "xsh_response_fit_waves_cat_uvb.fits",  # REQUIRED: without it the response curve is NOT computed (no flux calibration!)
     },
     "VIS": {
         "SPECTRAL_FORMAT_TAB_VIS": "SPECTRAL_FORMAT_TAB_VIS.fits",
         "ATMOS_EXT_VIS": "xsh_paranal_extinct_model_vis.fits",
         "FLUX_STD_CATALOG_VIS": "xsh_star_catalog_vis.fits",
+        "RESP_FIT_POINTS_CAT_VIS": "xsh_response_fit_waves_cat_vis.fits",
     },
     "NIR": {
         "SPECTRAL_FORMAT_TAB_NIR": "SPECTRAL_FORMAT_TAB_NIR.fits",
         "ATMOS_EXT_NIR": "xsh_paranal_extinct_model_nir.fits",
         "SKY_MAP_NIR": "SKY_MAP_NIR_0.9.fits",
         "FLUX_STD_CATALOG_NIR": "xsh_star_catalog_nir.fits",
+        "RESP_FIT_POINTS_CAT_NIR": "xsh_response_fit_waves_cat_nir.fits",
     },
 }
 
