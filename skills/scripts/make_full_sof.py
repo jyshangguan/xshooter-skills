@@ -252,7 +252,11 @@ def main():
 
     sci = [r for r in raw_rows if is_nod_science(r)]
     if not sci:
-        raise SystemExit("No SLIT+NODDING OBJECT frames found in raw_filelist.")
+        raise SystemExit(
+            "No SLIT+NODDING OBJECT frames found in raw_filelist.\n"
+            "Only SLIT+NODDING science reduction is implemented in this skill.\n"
+            "For STARED/OFFSET/IFU data see skills/references/observation-modes.md."
+        )
 
     # group by (target, night, arm)
     groups: Dict[Tuple[str, str, str], List[Dict[str, str]]] = {}

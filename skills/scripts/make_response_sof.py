@@ -2,8 +2,9 @@
 """
 Generate SOF files for X-Shooter flux standard response curve creation.
 
-For NODDING mode: Use xsh_respon_slit_nod (creates response directly)
-For STARED mode: Use xsh_scired_slit_stared followed by xsh_respon_slit_stared
+Supported mode: SLIT+NODDING via xsh_respon_slit_nod (creates response directly).
+STARED mode (xsh_respon_slit_stare) is NOT yet supported and fails early with
+guidance - see references/observation-modes.md for the recipe requirements.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -289,18 +290,20 @@ def main():
         # Detect observation mode (STARED or NODDING)
         obs_mode = "STARED" if "STARED" in rr[0].get("DPR.TECH", "") else "NODDING"
 
+        if obs_mode != "NODDING":
+            raise SystemExit(
+                f"ERROR: Flux standard '{tgt}' arm {arm} is in SLIT+{obs_mode} mode.\n"
+                "Only SLIT+NODDING (xsh_respon_slit_nod) is implemented in this skill.\n"
+                "See skills/references/observation-modes.md for the STARED/OFFSET recipe\n"
+                "requirements needed to extend make_response_sof.py."
+            )
+
         # Replace spaces in target name with underscores for file naming
         tgt_safe = tgt.replace(" ", "_").replace("/", "_")
 
-        # Choose recipe based on observation mode
-        if obs_mode == "NODDING":
-            # For NODDING: use xsh_respon_slit_nod directly
-            recipe = "xsh_respon_slit_nod"
-            mode_tag = "nod"
-        else:
-            # For STARED: use xsh_scired_slit_stared first
-            recipe = "xsh_scired_slit_stared"
-            mode_tag = "stared"
+        # NODDING mode: xsh_respon_slit_nod creates the response curve directly
+        recipe = "xsh_respon_slit_nod"
+        mode_tag = "nod"
 
         out_path = args.outdir / f"{args.prefix}_{tgt_safe}_{night}_{mode_tag}_{arm}.sof"
         lines: List[str] = []
@@ -342,8 +345,8 @@ def main():
             calib_path = Path(e.file).resolve()
             lines.append(f"{calib_path}\t{tag}")
 
-        # Use appropriate calibration list based on mode
-        required_calibs = REQ_PROCESSED_NOD if obs_mode == "NODDING" else REQ_PROCESSED_NOD
+        # Only NODDING reaches here (STARED exits above)
+        required_calibs = REQ_PROCESSED_NOD
         for tag in required_calibs[arm]:
             add_processed(tag, required=True)
 
@@ -363,21 +366,16 @@ def main():
             f"#!/usr/bin/env bash\n"
             f"set -e\n\n"
             f"mkdir -p red/response/{{UVB,VIS,NIR}} logs/response/{{UVB,VIS,NIR}}\n\n"
-            f"# {'Create response curve' if obs_mode == 'NODDING' else 'Reduce flux standard'} with {recipe}\n"
+            f"# Create response curve with {recipe}\n"
             f"esorex --output-dir=red/response/{arm} --log-dir=logs/response/{arm} \\\n"
             f"  {recipe} {sof_abs}\n"
         )
         script_path.chmod(0o755)
         print(f"  Created: {script_name}")
 
-        if obs_mode == "NODDING":
-            print(f"\n  After running {script_name}, you will have:")
-            print(f"  - red/response/{arm}/FLUX_SLIT_MERGE1D_{arm}.fits")
-            print(f"  This is the response curve for flux calibration!")
-        else:
-            print(f"\n  After running {script_name}, you will have:")
-            print(f"  - red/response/{arm}/<target>_ABDExtract了一张ETC_SLIT_STARED_{arm}.fits")
-            print(f"  Then run xsh_respon_slit_stared to create response curve")
+        print(f"\n  After running {script_name}, you will have:")
+        print(f"  - red/response/{arm}/FLUX_SLIT_MERGE1D_{arm}.fits")
+        print(f"  This is the response curve for flux calibration!")
 
     print(f"\nNext steps:")
     print(f"1. Run the scripts to create response curves")

@@ -34,7 +34,13 @@ The X-Shooter pipeline uses different recipes for different reduction steps.
 ### xsh_respon_slit_stare
 **Purpose:** Reduce flux standard star observations (STARED mode)
 
-Same as `xsh_respon_slit_nod` but for STARED mode observations.
+**Status: ❌ NOT yet implemented in this skill.** The recipe exists in the
+pipeline (`esorex --man xsh_respon_slit_stare`), but `make_response_sof.py`
+does not generate SOFs for it. Note it differs from the nod variant: it takes
+a single raw STD frame per arm (Tag = `STD_FLUX_SLIT_STARE_<arm>`), requires
+`MASTER_DARK` for all arms, and needs `FLUX_STD_CATALOG`, `RESP_FIT_POINTS_CAT`
+and `WAVE_TAB_2D` inputs. See [observation-modes.md](observation-modes.md)
+for the full input list before extending the skill.
 
 ---
 
@@ -62,7 +68,10 @@ Same as `xsh_respon_slit_nod` but for STARED mode observations.
 ### xsh_scired_slit_stare
 **Purpose:** Reduce science target observations (STARED mode)
 
-Same as `xsh_scired_slit_nod` but for STARED mode observations.
+**Status: ❌ NOT yet implemented in this skill.** `make_full_sof.py` only
+handles NODDING. See [observation-modes.md](observation-modes.md) for the
+`xsh_scired_slit_stare` input requirements (raw Tag = `OBJECT_SLIT_STARE_<arm>`,
+n == 1 or >= 3 frames) before extending the skill.
 
 ---
 

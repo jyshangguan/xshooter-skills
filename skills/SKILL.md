@@ -198,6 +198,7 @@ grep "RESPONSE_MERGE1D_SLIT" calib_filelist.txt
 | Directory structure | [directory-structure.md](references/directory-structure.md) |
 | File formats | [file-formats.md](references/file-formats.md) |
 | DPR.TYPE values | [dpr-type-values.md](references/dpr-type-values.md) |
+| Observation modes | [observation-modes.md](references/observation-modes.md) |
 | Pipeline recipes | [pipeline-recipes.md](references/pipeline-recipes.md) |
 | Command reference | [command-reference.md](references/command-reference.md) |
 
@@ -252,6 +253,7 @@ python scripts/plot_spectra.py
 5. Process flux standards BEFORE science targets
 6. NODDING mode is preferred (automatic pair subtraction)
 7. Telluric correction is optional (VIS/NIR only)
+8. **Only SLIT+NODDING is implemented** — for STARED/OFFSET/IFU data, see [observation-modes.md](references/observation-modes.md) and extend the scripts as needed (strategy: add modes on demand)
 
 ---
 

@@ -44,11 +44,18 @@ Observation technique specifies how the data was acquired.
 - Automatic pair subtraction removes sky background
 - Dark frames optional (pair subtraction handles dark current)
 - Most common mode for X-Shooter
+- ✅ Fully supported by this skill
 
 **STARED mode:**
 - Telescope stares at single position
 - Requires separate sky frames or dark frames
 - Less commonly used
+- ❌ Not yet supported — see [observation-modes.md](observation-modes.md) for recipe requirements
+
+**Other modes (not yet supported):**
+- `ECHELLE,SLIT,OFFSET` — on/off mode with explicit sky frames
+- `ECHELLE,IFU,STARED` / `ECHELLE,IFU,OFFSET` — integral-field unit, 3D cubes
+- See [observation-modes.md](observation-modes.md) for the full mode matrix
 
 ---
 
