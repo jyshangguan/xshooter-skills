@@ -310,10 +310,14 @@ def main():
             enforce_exptime = tag.startswith("MASTER_DARK_NIR")  # require DIT match for NIR darks
 
             # For response curves, prefer red/response/ (newly created) over calib_filelist.txt
-            # Note: Files are named FLUX_SLIT_MERGE1D_<ARM>.fits but tagged as RESPONSE_MERGE1D_SLIT_<ARM>
+            # NOTE: the pipeline's xsh_scired_slit_nod flux-calibration step loads the response
+            # as a per-order binary TABLE with LAMBDA/RESPONSE columns (xsh_util_multiply_by_response_ord
+            # -> cpl_table_load). FLUX_SLIT_MERGE1D_<ARM>.fits is an image/vector spectrum and causes
+            # 'Illegal input in cpl_table_overload_window'. Use the RESPONSE_MERGE1D_SLIT_<ARM>.fits
+            # table product created by xsh_respon_slit_nod instead.
             if tag.startswith("RESPONSE_MERGE1D_SLIT"):
                 arm_tag = tag.split("_")[-1]  # Gets UVB, VIS, or NIR from RESPONSE_MERGE1D_SLIT_XXX
-                response_file = (Path("red/response") / arm_tag / f"FLUX_SLIT_MERGE1D_{arm_tag}.fits").resolve()
+                response_file = (Path("red/response") / arm_tag / f"RESPONSE_MERGE1D_SLIT_{arm_tag}.fits").resolve()
                 if response_file.exists():
                     lines.append(f"{response_file}\t{tag}")  # Use RESPONSE_MERGE1D_SLIT tag
                     return
