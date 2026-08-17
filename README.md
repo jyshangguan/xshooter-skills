@@ -1,219 +1,89 @@
-# X-Shooter Skills
+# ESO Pipeline Skills
 
-A [Claude Code](https://code.claude.com) plugin for complete X-Shooter echelle spectroscopy data reduction — from ESO archive downloads to final flux-calibrated and telluric-corrected spectra.
+Complete workflow for ESO X-Shooter spectroscopic data reduction, from archive query to final science spectra.
+
+## Overview
+
+This repository contains a modular set of skills for X-Shooter data processing. Each folder represents a self-contained task or capability. Skills are symlinked into `~/.hermes/skills/research/` for use with Hermes Agent.
+
+## Structure
+
+### 1. `skills/` — Main X-Shooter Reduction Skill
+
+The comprehensive X-Shooter data reduction workflow, covering:
+- Step-by-step procedures for manual and automated reduction
+- Reference documentation (DPR types, observation modes, file formats)
+- Templates for reporting and problem notes
+- Helper scripts for SOF file generation and frame inspection
+
+**Key files:**
+- `SKILL.md`: Main skill definition and workflow overview
+- `procedures/step-*.md`: Detailed instructions for each reduction stage
+- `scripts/`: Utilities for file organization and SOF creation
+
+### 2. `eso-archive-download/` — ESO Archive Query & Download
+
+Utilities for querying the ESO archive and downloading raw data:
+- `scripts/eso_download.py`: Main downloader with retry logic, resume support, and decompression
+- `scripts/eso_fits_tools/`: C-based FITS inspection tools (dfits, fitsort)
+- Query templates for targeting specific programs, dates, and objects
+
+**Use when:** You need to download raw X-Shooter frames from the ESO archive.
+
+### 3. `eso-xshooter-reduction/` — Complete X-Shooter Reduction
+
+Full X-Shooter data reduction pipeline with multi-night orchestration:
+
+**Pipeline scripts** (`eso-xshooter-reduction/scripts/`):
+- `00_download_science.py` → `01_find_calibrations.py` → ... → `13_report.py`
+- `xslib.py`: Shared library (frame selection, SOF building, ESO archive queries)
+- `run_all.py`: Sequential execution of all stages
+
+**Design philosophy:**
+- Each stage is idempotent (safe to re-run)
+- Stage outputs are cached in `red/calib/` and `red/science/`
+- Failed stages can be resumed with `--from-stage N`
+- Shared calibration pools avoid redundant downloads across targets
+
+**Orchestration features:**
+- Background job management and progress tracking
+- Night-by-night orchestration
+- Error recovery and re-run strategies
+- Integration with Feishu monitoring docs
+
+**Use when:** Processing single or multiple nights of X-Shooter data.
+
+### 4. `feishu-monitor-doc/` — Progress Tracking via Feishu
+
+Lightweight helper for writing progress messages to a Feishu document:
+- `monitor_doc.py`: Roll-over log (keeps last N messages, newest first)
+- Creates document on first use, updates in place
+- Used by `eso-xshooter-reduction/` to display live progress
+
+**Use when:** You want to display task progress in Feishu without cluttering the chat.
 
 ## Installation
 
-### Via Claude Code Plugin System (Recommended)
+All skills are symlinked into `~/.hermes/skills/research/` for Hermes Agent:
 
 ```bash
-# Add this repo as a marketplace source
-claude plugins marketplace add jyshangguan/xshooter-skills
-
-# Install the xshooter skill
-claude plugins install xshooter@xshooter-skills
+cd ~/.hermes/skills/research
+ln -s /home/shangguan/Works/hermes/eso/skills/xshooter-skills/skills xshooter
+ln -s /home/shangguan/Works/hermes/eso/skills/xshooter-skills/eso-archive-download .
+ln -s /home/shangguan/Works/hermes/eso/skills/xshooter-skills/eso-xshooter-reduction .
+ln -s /home/shangguan/Works/hermes/eso/skills/xshooter-skills/feishu-monitor-doc .
 ```
 
-That's it! The skill will be available in all your Claude Code sessions.
+## Dependencies
 
-### Updating the Plugin
+- **ESO pipeline (esorex)**: Must be installed and in PATH
+- **Python 3.8+** with `astropy`, `numpy`, `matplotlib`, `requests`
+- **Feishu API credentials**: Stored in `~/.hermes/.env` (FEISHU_APP_ID, FEISHU_APP_SECRET)
 
-```bash
-# Update the xshooter skill to the latest version
-claude plugins update xshooter@xshooter-skills
+## Author
 
-# Or update all installed plugins
-claude plugins update-all
-```
-
-### Direct Clone (Alternative)
-
-```bash
-git clone https://github.com/jyshangguan/xshooter-skills.git
-cd xshooter-skills
-
-# Load for current session
-claude --plugin-dir .
-```
-
-**Updating direct clone installation:**
-```bash
-cd xshooter-skills
-git pull
-claude --plugin-dir .
-```
-
-### Migrating from Manual Symlink
-
-If you previously installed via symlink (`ln -s ... ~/.claude/skills/xshooter`), remove it and use the plugin method:
-
-```bash
-rm ~/.claude/skills/xshooter
-claude plugins marketplace add jyshangguan/xshooter-skills
-claude plugins install xshooter@xshooter-skills
-```
-
-## About
-
-X-Shooter Skills provides Python scripts and a Claude Code integration for the complete X-Shooter data reduction pipeline:
-
-- **File organization** — Structure downloaded files from ESO archive
-- **Frame inspection** — Diagnose and categorize frame types
-- **Flux standard reduction** — Create response curves from standard stars
-- **Science target reduction** — Reduce science targets with flux calibration
-- **Telluric correction** — Remove atmospheric absorption (VIS and NIR arms)
-- **Spectrum visualization** — Plot flux-calibrated 1D spectra
-
-## Usage
-
-### Via Claude Code
-
-Once installed, the skill activates automatically when you discuss X-Shooter data reduction. You can also trigger it explicitly:
-
-```
-/xshooter
-```
-
-Or simply describe what you need:
-- "I need to reduce X-Shooter data"
-- "Help me with flux calibration for my X-Shooter spectra"
-- "Run telluric correction on my VIS arm data"
-
-### Direct Script Usage
-
-Scripts can also be run from the command line:
-
-```bash
-# From the repo root (if cloned directly)
-python skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
-python skills/scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
-```
-
-## Quick Start
-
-### Step 0: Inspect and Organize Downloaded Data
-
-After downloading data from the ESO archive, first inspect the FITS headers to understand what you have:
-
-```bash
-dfits *.fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1
-```
-
-This shows the target name, data type (science, calib), arm, and exposure info for each frame.
-
-Then organize the downloaded files into `raw` (data to reduce) and `unrelated` (auxiliary files):
-
-```bash
-mkdir raw unrelated red sof
-mv M.XSH*.fits XSHOO*.fits raw/
-mv *.txt *.xml downloadScript*.sh unrelated/
-```
-
-### Step 1: Generate File Lists
-
-```bash
-# Science frames
-dfits raw/XSHOO*fits | fitsort object obs.targ.name dpr.type dpr.tech seq.arm det.dit det.win1.dit1 > raw_filelist.txt
-
-# Calibration frames
-dfits raw/M.X*fits | fitsort pro.catg seq.arm det.dit det.win1.dit1 > calib_filelist.txt
-```
-
-### Step 2: Reduce Flux Standard (Response Curves)
-
-```bash
-python skills/scripts/make_response_sof.py raw_filelist.txt calib_filelist.txt
-./sof/response/run_nod_*.sh
-```
-
-### Step 3: Reduce Science Data with Flux Calibration
-
-```bash
-python skills/scripts/make_full_sof.py raw_filelist.txt calib_filelist.txt
-./run_scired.sh
-```
-
-### Step 4: Optional — Apply Telluric Correction
-
-```bash
-python skills/scripts/make_xsh_molecfit_sof.py --reduction-root $(pwd) --telluriccorrdir /opt/local/
-./red/telluric_molecfit/run_molecfit.sh
-```
-
-### Step 5: Plot the Final Spectrum
-
-```bash
-python skills/scripts/plot_spectra.py
-```
-
-## Pipeline Configuration
-
-The scripts require two path configurations specific to your installation.
-
-### Auto-detect your paths
-
-```bash
-python skills/scripts/find_xshoo_paths.py
-```
-
-This script automatically finds `esorex`, static calibration directories, and molecfit/LBLRTM on both macOS and Linux.
-
-### Create your personal configuration
-
-```bash
-# Copy the example configuration (located in the skills directory)
-cp skills/config.example config.local
-
-# Edit config.local with the auto-detected paths
-source config.local
-```
-
-## Scripts
-
-| Script | Purpose |
-|--------|---------|
-| `make_response_sof.py` | Create SOF files for flux standard reduction |
-| `make_full_sof.py` | Create SOF files for science target reduction |
-| `make_xsh_molecfit_sof.py` | Setup telluric correction (molecfit) |
-| `plot_spectra.py` | Visualize flux-calibrated spectra |
-| `find_xshoo_paths.py` | Auto-detect X-Shooter pipeline installation paths |
-| `make_raw_filelist.py` | Alternative: generate raw_filelist.txt via Python/astropy |
-| `make_calib_filelist.py` | Alternative: generate calib_filelist.txt via Python/astropy |
-| `inspect_frames.py` | Diagnose frame types in existing file lists |
-
-## Directory Structure
-
-The recommended working directory layout for a reduction:
-
-```
-xshoo_target_2019-06-26/
-├── raw/                    # Raw FITS files from ESO (XSHOO*.fits, M.XSH*.fits)
-├── unrelated/             # Auxiliary downloaded files (.txt, .xml, scripts)
-├── sof/                   # SOF files for pipeline recipes
-├── red/                   # Reduced data products
-│   ├── response/         # Flux standard outputs
-│   ├── science/          # Science target outputs
-│   └── telluric_molecfit/ # Telluric correction outputs
-├── raw_filelist.txt      # List of raw science frames with properties
-└── calib_filelist.txt    # List of calibration frames with properties
-```
-
-## Requirements
-
-- **X-Shooter pipeline** (esopipe-xshoo 3.8.3+)
-- **Python 3.8+**
-- **astropy, matplotlib, numpy**
+Shangguan Jinyi — [GitHub](https://github.com/jyshangguan)
 
 ## License
 
-[MIT](LICENSE)
-
-## Citation
-
-If you use this software for publications, please cite the X-Shooter pipeline:
-
-> Modigliani et al., 2010, "The ESO X-Shooter pipeline," Proc. SPIE 7744, 774429
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit pull requests or open issues on GitHub.
+MIT
