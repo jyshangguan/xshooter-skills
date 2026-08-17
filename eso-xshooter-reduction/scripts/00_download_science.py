@@ -18,7 +18,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xslib  # noqa: E402
 
-DOWNLOAD_SCRIPT = os.path.join(xslib.ESO, "skills", "scripts", "eso_download.py")
+DOWNLOAD_SCRIPT = os.path.join(xslib.ESO, "skills", "xshooter-skills",
+                               "eso-archive-download", "scripts",
+                               "eso_download.py")
 
 
 def main():

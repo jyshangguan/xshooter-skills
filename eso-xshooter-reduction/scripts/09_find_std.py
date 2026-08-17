@@ -27,7 +27,9 @@ import xslib  # noqa: E402
 
 QUERY_URL = "https://archive.eso.org/wdb/wdb/eso/eso_archive_main/query"
 UA = {"User-Agent": "astro-hermes/1.0"}
-DOWNLOAD_SCRIPT = os.path.join(xslib.ESO, "skills", "scripts", "eso_download.py")
+DOWNLOAD_SCRIPT = os.path.join(xslib.ESO, "skills", "xshooter-skills",
+                               "eso-archive-download", "scripts",
+                               "eso_download.py")
 
 
 def load_std_names():

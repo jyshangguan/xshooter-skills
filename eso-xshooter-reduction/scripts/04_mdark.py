@@ -83,13 +83,20 @@ def main():
         ok, log = xslib.run_esorex("xsh_mdark", sof, wd, d["logs"])
         if not ok:
             sys.exit(f"NIR dark @{dit}s failed — see {log}")
-        prod = xslib.move_products(wd, dest, prefixes=["MASTER_DARK_NIR"])
-        # rename non-science-DIT products to MASTER_DARK_NIR_DIT<NNN>
-        for p in prod:
-            if dit != sci_dit and os.path.basename(p) == "MASTER_DARK_NIR.fits":
-                tgt = os.path.join(dest, f"MASTER_DARK_NIR_DIT{dit}.fits")
-                shutil.move(p, tgt)
-                p = tgt
+        # copy the product straight from the unique workdir under its FINAL
+        # name. NEVER move via the shared name in dest first: the recipe
+        # always emits MASTER_DARK_NIR.fits, so copying into dest and
+        # renaming afterwards OVERWRITES (then moves away) the science-DIT
+        # dark when the std DIT is processed second.
+        out_name = ("MASTER_DARK_NIR.fits" if dit == sci_dit
+                    else f"MASTER_DARK_NIR_DIT{dit}.fits")
+        src = os.path.join(wd, "MASTER_DARK_NIR.fits")
+        if not os.path.exists(src):
+            sys.exit(f"NIR dark @{dit}s: recipe produced no "
+                     f"MASTER_DARK_NIR.fits in {wd}")
+        tgt = os.path.join(dest, out_name)
+        shutil.copy2(src, tgt)
+        prod = [tgt]
         print(f"[NIR] dark @{dit}s ({purpose}) <- {len(darks)} frames -> "
               f"{[os.path.basename(p) for p in prod]}")
     print("[done] NIR master darks")
