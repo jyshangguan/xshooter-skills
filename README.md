@@ -1,4 +1,4 @@
-# ESO Pipeline Skills
+# X-Shooter Skills
 
 Skills for Hermes Agent to process ESO X-Shooter spectroscopic data — from raw archive files to flux-calibrated, telluric-corrected science spectra.
 

@@ -1,5 +1,5 @@
 {
-  "name": "xshooter",
+  "name": "xshooter-skills",
   "description": "Complete X-Shooter echelle spectroscopy data reduction workflow \u2014 file organization, flux calibration, telluric correction, and spectrum visualization",
   "version": "2.0.0",
   "author": {
