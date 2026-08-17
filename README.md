@@ -1,84 +1,148 @@
 # ESO Pipeline Skills
 
-Complete workflow for ESO X-Shooter spectroscopic data reduction, from archive query to final science spectra.
+Skills for Hermes Agent to process ESO X-Shooter spectroscopic data — from raw archive files to flux-calibrated, telluric-corrected science spectra.
 
-## Overview
+## What Are These Skills?
 
-This repository contains a modular set of skills for X-Shooter data processing. Each folder represents a self-contained task or capability. Skills are symlinked into `~/.hermes/skills/research/` for use with Hermes Agent.
+These are procedural modules that teach Hermes Agent how to perform specific ESO data reduction tasks. Each folder contains a `SKILL.md` (instructions for the agent) plus supporting scripts and references. When loaded, Hermes can execute the full reduction workflow automatically.
 
-## Structure
+## Modules
 
-### 1. `skills/` — Main X-Shooter Reduction Skill
+### `eso-xshooter-reduction/` — Full Reduction Pipeline
 
-The comprehensive X-Shooter data reduction workflow, covering:
-- Step-by-step procedures for manual and automated reduction
-- Reference documentation (DPR types, observation modes, file formats)
-- Templates for reporting and problem notes
-- Helper scripts for SOF file generation and frame inspection
+**Purpose**: End-to-end X-Shooter data reduction (raw FITS → science spectra)
 
-**Key files:**
-- `SKILL.md`: Main skill definition and workflow overview
-- `procedures/step-*.md`: Detailed instructions for each reduction stage
-- `scripts/`: Utilities for file organization and SOF creation
+**Scripts** (`eso-xshooter-reduction/scripts/`):
+- Stage 0-2: Data download and calibration discovery
+- Stage 3-8: Master calibration construction (bias, dark, flat, order positions)
+- Stage 9-11: Flux calibration (standard star response, science reduction)
+- Stage 12-13: Telluric correction (molecfit) and final report generation
 
-### 2. `eso-archive-download/` — ESO Archive Query & Download
+**Usage**:
+```python
+# From Hermes, invoke the skill directly
+# Hermes will call run_all.py with appropriate parameters
+```
 
-Utilities for querying the ESO archive and downloading raw data:
-- `scripts/eso_download.py`: Main downloader with retry logic, resume support, and decompression
-- `scripts/eso_fits_tools/`: C-based FITS inspection tools (dfits, fitsort)
-- Query templates for targeting specific programs, dates, and objects
+**Key features**:
+- Idempotent stages (safe to re-run)
+- Resume from failed stage: `run_all.py --from-stage N`
+- Shared calibration pools for multi-target nights
+- Automatic binning detection and calibration matching
 
-**Use when:** You need to download raw X-Shooter frames from the ESO archive.
+### `eso-archive-download/` — ESO Archive Data Retrieval
 
-### 3. `eso-xshooter-reduction/` — Complete X-Shooter Reduction
+**Purpose**: Query and download raw X-Shooter data from the ESO archive
 
-Full X-Shooter data reduction pipeline with multi-night orchestration:
+**Scripts**:
+- `scripts/eso_download.py`: Main downloader with retry/resume/decompression
+- `scripts/eso_fits_tools/`: C utilities for FITS header inspection
 
-**Pipeline scripts** (`eso-xshooter-reduction/scripts/`):
-- `00_download_science.py` → `01_find_calibrations.py` → ... → `13_report.py`
-- `xslib.py`: Shared library (frame selection, SOF building, ESO archive queries)
-- `run_all.py`: Sequential execution of all stages
+**Usage**:
+```python
+# Hermes uses this to download data before reduction
+# Supports: program ID, night range, target name, DP.ID queries
+```
 
-**Design philosophy:**
-- Each stage is idempotent (safe to re-run)
-- Stage outputs are cached in `red/calib/` and `red/science/`
-- Failed stages can be resumed with `--from-stage N`
-- Shared calibration pools avoid redundant downloads across targets
+**Key features**:
+- Resumable downloads (partial files handled)
+- Automatic decompression (.fits.Z → .fits)
+- Multi-pass retry on transient failures
+- Header-based frame selection
 
-**Orchestration features:**
-- Background job management and progress tracking
-- Night-by-night orchestration
-- Error recovery and re-run strategies
-- Integration with Feishu monitoring docs
+### `feishu-monitor-doc/` — Progress Tracking
 
-**Use when:** Processing single or multiple nights of X-Shooter data.
+**Purpose**: Create and update a rolling progress document in Feishu
 
-### 4. `feishu-monitor-doc/` — Progress Tracking via Feishu
+**Script**: `monitor_doc.py`
 
-Lightweight helper for writing progress messages to a Feishu document:
-- `monitor_doc.py`: Roll-over log (keeps last N messages, newest first)
-- Creates document on first use, updates in place
+**Usage**:
+```bash
+# From command line
+python3 monitor_doc.py "Stage 3 completed: 15 nights done"
+
+# From Python
+import monitor_doc
+monitor_doc.log("Night 2026-02-08: NGC5995 reduction complete")
+```
+
+**Key features**:
+- Rolling window (keeps last 20 messages, newest first)
+- Auto-creates doc on first use
 - Used by `eso-xshooter-reduction/` to display live progress
 
-**Use when:** You want to display task progress in Feishu without cluttering the chat.
+### `task-group/` — Feishu Group Messaging
+
+**Purpose**: Send messages to a Feishu group chat with optional @mention notifications
+
+**Script**: `task_group.py`
+
+**Usage**:
+```bash
+# Normal message (no notification)
+python3 task_group.py "Processing night 2026-02-08..."
+
+# Important message (with @mention, breaks through mute)
+python3 task_group.py --mention "Need confirmation: flat field synthesis OK?"
+
+# Create/rename group
+python3 task_group.py --title "116.28PA.001 Reduction" "Task started"
+```
+
+**Key features**:
+- Auto-creates group on first use
+- `--mention` flag triggers @user notification (breaks through group mute)
+- Timestamped messages
+- No rolling window needed (Feishu handles history)
+
+### `skills/` — Original X-Shooter Knowledge Base
+
+**Purpose**: Reference documentation and procedures for X-Shooter reduction
+
+**Contents**:
+- `SKILL.md`: Overview of the X-Shooter reduction workflow
+- `procedures/`: Step-by-step guides for each stage
+- `references/`: DPR types, observation modes, file formats
+- `scripts/`: Helper utilities (SOF builders, frame inspectors)
+
+**Note**: This is the original skill from which `eso-xshooter-reduction/` was developed. It contains more detailed documentation but less automation.
 
 ## Installation
 
-All skills are symlinked into `~/.hermes/skills/research/` for Hermes Agent:
+Symlink each skill folder into Hermes Agent's skill directory:
 
 ```bash
-cd ~/.hermes/skills/research
-ln -s /home/shangguan/Works/hermes/eso/skills/xshooter-skills/skills xshooter
-ln -s /home/shangguan/Works/hermes/eso/skills/xshooter-skills/eso-archive-download .
-ln -s /home/shangguan/Works/hermes/eso/skills/xshooter-skills/eso-xshooter-reduction .
-ln -s /home/shangguan/Works/hermes/eso/skills/xshooter-skills/feishu-monitor-doc .
+cd ~/.hermes/skills/research/
+ln -s /path/to/xshooter-skills/eso-xshooter-reduction .
+ln -s /path/to/xshooter-skills/eso-archive-download .
+ln -s /path/to/xshooter-skills/feishu-monitor-doc .
+ln -s /path/to/xshooter-skills/task-group .
+ln -s /path/to/xshooter-skills/skills xshooter
 ```
+
+The `xshooter` symlink name is required for backward compatibility.
 
 ## Dependencies
 
-- **ESO pipeline (esorex)**: Must be installed and in PATH
-- **Python 3.8+** with `astropy`, `numpy`, `matplotlib`, `requests`
-- **Feishu API credentials**: Stored in `~/.hermes/.env` (FEISHU_APP_ID, FEISHU_APP_SECRET)
+**System**:
+- ESO pipeline (esorex) in PATH
+- Python 3.8+ with `astropy`, `numpy`, `matplotlib`, `requests`
+- `molecfit` for telluric correction (stage 12)
+
+**Credentials** (for Feishu integration):
+```bash
+# ~/.hermes/.env
+FEISHU_APP_ID=cli_xxx
+FEISHU_APP_SECRET=xxx
+```
+
+## Typical Workflow
+
+1. **Download data**: Use `eso-archive-download/` to fetch raw FITS
+2. **Run reduction**: Invoke `eso-xshooter-reduction/` skill
+   - Hermes calls `run_all.py` with appropriate parameters
+   - Progress displayed via `feishu-monitor-doc/` or `task-group/`
+3. **Review results**: Check final spectra in `red/science/` and report PDF
 
 ## Author
 
