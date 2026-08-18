@@ -94,6 +94,7 @@ def main():
         if not os.path.exists(src):
             sys.exit(f"NIR dark @{dit}s: recipe produced no "
                      f"MASTER_DARK_NIR.fits in {wd}")
+        os.makedirs(dest, exist_ok=True)  # ensure dest dir exists
         tgt = os.path.join(dest, out_name)
         shutil.copy2(src, tgt)
         prod = [tgt]
